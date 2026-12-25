@@ -442,7 +442,7 @@ export function HeatMap({
     data.forEach((v, k) => {
       const t = Math.sqrt(v / top);
       // One hue, dark to light.
-      img.data.set([20 + 215 * t ** 1.5, 26 + 172 * t, 30 + 130 * t ** 0.9, 255], k * 4);
+      img.data.set([22 + 212 * t, 23 + 162 * t ** 1.25, 26 + 92 * t ** 1.7, 255], k * 4);
     });
     g.putImageData(img, 0, 0);
   }, [data, size]);

@@ -12,7 +12,7 @@ import { cloneWorld } from '../persistence/serialize';
 import { Rng } from '../rng';
 import type { SimEvent, World } from '../world';
 import { shareKnowing, valuesOf } from './knowledge';
-import { mean, mutualInformation, signFlipTest, wilson } from './stats';
+import { mean, mutualInformation, shuffleTest, signFlipTest, wilson } from './stats';
 
 const REACH = 2.4;
 const START = 4.5;
@@ -94,6 +94,8 @@ export interface Assessment {
   p: number;
   /** Response to this signal before it was ever paired with food, if that was tested. */
   before: number | null;
+  /** Chance that this much more approach than to unlearned showings arose from chance, or null when there are too few to compare. */
+  learnedP: number | null;
   /** Response at places at least 6 cm from every paired showing. */
   elsewhere: number | null;
   places: number;
@@ -101,6 +103,8 @@ export interface Assessment {
 }
 
 export const MIN_PROBES = 5;
+/** Showings before teaching, or of signals never taught, needed for a comparison. */
+export const MIN_REFERENCE = 3;
 
 /** What the data support for a human signal. Every rule is stated so that it can be argued with. */
 export function assess(e: HumanEntry, others: HumanEntry[]): Assessment {
@@ -115,7 +119,8 @@ export function assess(e: HumanEntry, others: HumanEntry[]): Assessment {
   const earlier = paired.length ? free.filter((q) => q.t < firstPaired) : [];
   const response = rate(probes, 'reached');
   const baseline = rate(probes, 'sham');
-  const diffs = probes.map((q) => (q.watched ? (q.reached - q.sham) / q.watched : 0));
+  const gains = (s: Presentation[]) => s.map((q) => (q.watched ? (q.reached - q.sham) / q.watched : 0));
+  const diffs = gains(probes);
   const p = signFlipTest(diffs);
   const far = probes.filter((q) => paired.every((r) => hypot(r.x - q.x, r.z - q.z) > 6));
   const places: Presentation[] = [];
@@ -124,18 +129,18 @@ export function assess(e: HumanEntry, others: HumanEntry[]): Assessment {
     .filter((o) => o.key !== e.key && !o.presentations.some((q) => q.food))
     .flatMap((o) => o.presentations);
   const before = earlier.length ? rate(earlier, 'reached') - rate(earlier, 'sham') : null;
-  const reference = Math.max(
-    before ?? -1,
-    never.length >= 3 ? rate(never, 'reached') - rate(never, 'sham') : -1,
-  );
+  // Showings that could not have been learned about: this signal before teaching, and signals never taught.
+  const references = [earlier, never].filter((r) => r.length >= MIN_REFERENCE);
+  const learnedP = references.length
+    ? Math.max(...references.map((r) => shuffleTest(diffs, gains(r), new Rng(13))))
+    : null;
   const effect = response - baseline;
 
   let status: Status;
   if (probes.length < MIN_PROBES)
     status = paired.length >= 3 && probes.length === 0 ? 'Correlation only' : 'Collecting';
   else if (p >= 0.05 || effect < 0.05) status = 'Not supported';
-  else if (paired.length < 3 || reference < -0.5 || effect < reference + 0.05)
-    status = 'Attraction, cause unknown';
+  else if (paired.length < 3 || learnedP === null || learnedP >= 0.05) status = 'Attraction, cause unknown';
   else {
     const f = far.length >= 3 ? rate(far, 'reached') - rate(far, 'sham') : 0;
     status = places.length >= 3 && f >= 0.05 ? 'Generalised association' : 'Supported association';
@@ -156,9 +161,13 @@ export function assess(e: HumanEntry, others: HumanEntry[]): Assessment {
     alternatives.push(
       `Fruit odour was present at ${smelly} of ${probes.length} test places, so agents may have followed a smell.`,
     );
-  if (reference < -0.5)
+  if (learnedP === null)
     alternatives.push(
-      'Curiosity or innate preference is not excluded: this signal was not tested before pairing, and no never-paired signal has been shown three times.',
+      `Curiosity or innate preference is not excluded: this signal was not tested ${MIN_REFERENCE} times before pairing, and no never-paired signal has been shown ${MIN_REFERENCE} times.`,
+    );
+  else if (learnedP >= 0.05 && paired.length)
+    alternatives.push(
+      'Agents may approach this signal no more than they did before it was paired, or no more than signals that were never paired.',
     );
   if (paired.length && e.presentations.length < 10)
     alternatives.push('Nearby agents may be drawn by each other and not by the signal.');
@@ -180,6 +189,7 @@ export function assess(e: HumanEntry, others: HumanEntry[]): Assessment {
     baseline,
     p,
     before,
+    learnedP,
     elsewhere: far.length ? rate(far, 'reached') : null,
     places: places.length,
     alternatives,

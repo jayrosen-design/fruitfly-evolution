@@ -7,7 +7,7 @@ import type { SimEvent, World } from '../world';
 import { KNOWS, valuesOf } from './knowledge';
 import { assess, lifts, shareElsewhere, STATES, type Rosetta } from './rosetta';
 import { clusters, type Society } from './society';
-import { jsDivergence, mean } from './stats';
+import { jsDivergence, mean, SHUFFLES, shuffleTest } from './stats';
 
 export type DiscoveryKind =
   | 'association'
@@ -55,25 +55,6 @@ export const ALPHA = 0.001;
 const Z = 3.6;
 const RECHECK = 40;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
-const SHUFFLES = 2000;
-
-/** Permutation p for "group a has a higher mean than group b". */
-function shuffleTest(a: number[], b: number[], rng: Rng): number {
-  const all = [...a, ...b];
-  const observed = mean(a) - mean(b);
-  const total = all.reduce((s, v) => s + v, 0);
-  let hits = 0;
-  for (let k = 0; k < SHUFFLES; k++) {
-    let s = 0;
-    for (let n = 0; n < a.length; n++) {
-      const j = n + rng.int(all.length - n);
-      [all[n], all[j]] = [all[j], all[n]];
-      s += all[n];
-    }
-    if (s / a.length - (total - s) / b.length >= observed - 1e-12) hits++;
-  }
-  return (hits + 1) / (SHUFFLES + 1);
-}
 
 /** Looks for events that meet written criteria. Nothing here runs on a timer or feeds back into the simulation. */
 export class DiscoveryEngine {

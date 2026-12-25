@@ -2,7 +2,7 @@ import type { SignalSpec, HumanSignal } from '../simulation/communication/signal
 import type { SimConfig } from '../simulation/config';
 import type { Fruit } from '../simulation/environment/fruit';
 import type { Command } from '../simulation/world';
-import type { LessonPlan } from './lesson';
+import type { LessonPlan } from '../simulation/experiments/lesson';
 import type { FromWorker, Scene, Speed, Topic, ToWorker } from './protocol';
 
 export interface Frame {

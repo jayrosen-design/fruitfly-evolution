@@ -36,7 +36,10 @@ if (!isMainThread) {
   const reports: Report[] = [];
   let open = jobs.length;
   const workers = Array.from({ length: Math.min(availableParallelism(), jobs.length) }, () => {
-    const w = new Worker(new URL(import.meta.url), { execArgv: ['--import', 'tsx'], argv: process.argv.slice(2) });
+    const w = new Worker(new URL(import.meta.url), {
+      execArgv: ['--import', 'tsx'],
+      argv: process.argv.slice(2),
+    });
     const next = () => {
       const job = jobs.shift();
       if (job) w.postMessage(job);
@@ -45,17 +48,27 @@ if (!isMainThread) {
       const got = done.get(id)!.set(seed, result);
       if (got.size === n) {
         const seeds = [...got.keys()].sort((x, y) => x - y);
-        const r = summarise(id, seeds, seeds.map((s) => got.get(s)!));
+        const r = summarise(
+          id,
+          seeds,
+          seeds.map((s) => got.get(s)!),
+        );
         reports.push(r);
         const e = EXPERIMENTS.find((q) => q.id === id)!;
         console.log(
-          `${String(e.level).padStart(2)} ${e.title.padEnd(28)} ${r.meanA.toFixed(3)} vs ${r.meanB.toFixed(3)}  diff ${r.difference.toFixed(3)} [${r.ci.map((v) => v.toFixed(3)).join(', ')}]  p ${r.p.toFixed(4)}  d ${r.effectSize.toFixed(2)}  ${r.verdict}  ${Object.entries(r.notes).map(([k, v]) => `${k}: ${v.toFixed(2)}`).join('; ')}`,
+          `${String(e.level).padStart(2)} ${e.title.padEnd(28)} ${r.meanA.toFixed(3)} vs ${r.meanB.toFixed(3)}  diff ${r.difference.toFixed(3)} [${r.ci.map((v) => v.toFixed(3)).join(', ')}]  p ${r.p.toFixed(4)}  d ${r.effectSize.toFixed(2)}  ${r.verdict}  ${Object.entries(
+            r.notes,
+          )
+            .map(([k, v]) => `${k}: ${v.toFixed(2)}`)
+            .join('; ')}`,
         );
       }
       if (--open) next();
       else {
         workers.forEach((q) => q.terminate());
-        reports.sort((x, y) => EXPERIMENTS.findIndex((e) => e.id === x.id) - EXPERIMENTS.findIndex((e) => e.id === y.id));
+        reports.sort(
+          (x, y) => EXPERIMENTS.findIndex((e) => e.id === x.id) - EXPERIMENTS.findIndex((e) => e.id === y.id),
+        );
         if (out) writeFileSync(out, `${JSON.stringify({ seeds: [from, from + n - 1], reports }, null, 1)}\n`);
         console.log(`${((performance.now() - t0) / 1000).toFixed(0)} s`);
       }

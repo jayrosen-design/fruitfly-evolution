@@ -5,7 +5,7 @@ import type { HumanSignal, SignalSpec } from '../simulation/communication/signal
 import type { SimConfig } from '../simulation/config';
 import type { Fruit } from '../simulation/environment/fruit';
 import type { Command, World } from '../simulation/world';
-import type { LessonPlan, LessonState } from './lesson';
+import type { LessonPlan, LessonState } from '../simulation/experiments/lesson';
 
 /** Floats sent for each agent row, in this order. A row whose id is 0 is empty. */
 export const FRAME = {
@@ -140,6 +140,8 @@ export type ToWorker =
       data: ArrayBuffer;
       catchUp?: number;
       set?: Command[];
+      /** End any teaching session in this copy. */
+      alone?: boolean;
       replay?: { commands: { tick: number; command: Command }[]; until: number };
     }
   | { type: 'run'; running: boolean; speed: Speed }

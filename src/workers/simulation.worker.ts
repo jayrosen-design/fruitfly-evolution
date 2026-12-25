@@ -2,13 +2,12 @@ import type { Discovery } from '../simulation/analytics/discovery';
 import { valuesOf } from '../simulation/analytics/knowledge';
 import { clusters, describeRoles } from '../simulation/analytics/society';
 import { LOG_LENGTH, type Column } from '../simulation/agents/population';
-import { signalName, type SignalSpec } from '../simulation/communication/signals';
+import type { SignalSpec } from '../simulation/communication/signals';
 import { mean } from '../simulation/analytics/stats';
 import { NG, NI, NO, NC, NS } from '../simulation/evolution/genome';
 import { Laboratory } from '../simulation/laboratory';
 import { NF } from '../simulation/senses/features';
 import { World, type Command } from '../simulation/world';
-import { Lesson } from './lesson';
 import {
   FRAME,
   STRIDE,
@@ -29,7 +28,6 @@ let topics: Topic[] = [];
 let overlay: { fields: boolean; value: SignalSpec | null } = { fields: false, value: null };
 /** Learned value of the overlay's signal, by agent row. */
 let values = new Float32Array(0);
-let lesson: Lesson | null = null;
 let replay: { commands: { tick: number; command: Command }[]; until: number } | null = null;
 let pulses: { x: number; z: number; signal: number }[] = [];
 const spare: ArrayBuffer[] = [];
@@ -140,7 +138,7 @@ function status(): void {
         mutation,
       },
       disturbances: w.disturbances,
-      lesson: lesson?.state ?? null,
+      lesson: lab.teaching,
       replay: replay && { until: replay.until },
     },
   });
@@ -361,10 +359,6 @@ function tick(): boolean {
       return false;
     }
     replay.commands.filter((c) => c.tick === w.tick).forEach((c) => lab.apply(c.command));
-  } else if (lesson) {
-    const due = lesson.step(w);
-    if (due) due.forEach((c) => lab.apply(c));
-    else lesson = null;
   }
   lab.step();
   meter.ticks++;
@@ -421,6 +415,7 @@ function load(m: Extract<ToWorker, { type: 'load' }>): void {
     }
     send({ type: 'progress', done: total, total });
   }
+  if (m.alone) next.teach(null);
   m.set?.forEach((c) => next.apply(c));
   replay = m.replay ?? null;
   attach(next);
@@ -453,7 +448,7 @@ function handle(m: ToWorker): void {
       lastTick = -1;
       break;
     case 'lesson':
-      lesson = m.plan && new Lesson(m.plan, signalName(m.plan.spec), lab.world);
+      lab.teach(m.plan);
       status();
       break;
     case 'watch': {

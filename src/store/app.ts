@@ -417,14 +417,14 @@ export function rename(id: string, name: string): void {
 }
 
 /** Copy the active world as it stands and change one thing in the copy. */
-export async function branch(change: Command[], label: string): Promise<void> {
+export async function branch(change: Command[], label: string, alone = false): Promise<void> {
   const s = get();
   const w = activeWorld(s)!;
   const { data } = await universes.get(w.id)!.save();
   const id = uid();
   add(
     { id, name: `${w.name}: ${label}`, parent: w.name, change: label, journal: [] },
-    { type: 'load', data, set: change },
+    { type: 'load', data, set: change, alone },
   );
   view.beside(id);
 }

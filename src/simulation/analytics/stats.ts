@@ -38,6 +38,26 @@ export function signFlipTest(diffs: readonly number[], seed = 7): number {
   return (hits + 1) / (total + 1);
 }
 
+export const SHUFFLES = 2000;
+
+/** Permutation p for "group a has a higher mean than group b". */
+export function shuffleTest(a: number[], b: number[], rng: Rng): number {
+  const all = [...a, ...b];
+  const observed = mean(a) - mean(b);
+  const total = all.reduce((s, v) => s + v, 0);
+  let hits = 0;
+  for (let k = 0; k < SHUFFLES; k++) {
+    let s = 0;
+    for (let n = 0; n < a.length; n++) {
+      const j = n + rng.int(all.length - n);
+      [all[n], all[j]] = [all[j], all[n]];
+      s += all[n];
+    }
+    if (s / a.length - (total - s) / b.length >= observed - 1e-12) hits++;
+  }
+  return (hits + 1) / (SHUFFLES + 1);
+}
+
 /** Percentile bootstrap interval for a mean. */
 export function bootstrapCI(a: readonly number[], level = 0.95, seed = 11): [number, number] {
   if (a.length < 2) return [mean(a), mean(a)];

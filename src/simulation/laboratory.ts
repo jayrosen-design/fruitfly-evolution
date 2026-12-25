@@ -1,6 +1,7 @@
 import { DiscoveryEngine, type Discovery, type DiscoveryData } from './analytics/discovery';
 import { Rosetta, type RosettaData } from './analytics/rosetta';
 import { Society, type SocietyData } from './analytics/society';
+import { Lesson, type LessonPlan, type LessonSave } from './experiments/lesson';
 import { loadWorld, saveWorld } from './persistence/serialize';
 import type { Command, World } from './world';
 
@@ -8,6 +9,7 @@ interface Notes {
   rosetta: RosettaData;
   society: SocietyData;
   discoveries: DiscoveryData;
+  lesson: LessonSave | null;
 }
 
 /** A world with its observers attached. This is what the application runs and saves. */
@@ -15,6 +17,7 @@ export class Laboratory {
   readonly rosetta: Rosetta;
   readonly society: Society;
   readonly discoveries: DiscoveryEngine;
+  private lesson: Lesson | null = null;
   /** Snapshots taken once a simulated minute, newest last, so that a discovery can be replayed. */
   readonly recent: { tick: number; data: ArrayBuffer }[] = [];
 
@@ -30,6 +33,7 @@ export class Laboratory {
       this.rosetta.data = notes.rosetta;
       this.society.restore(notes.society);
       this.discoveries.data = notes.discoveries;
+      this.lesson = notes.lesson && Lesson.resume(notes.lesson);
     }
     world.on((e) => {
       this.rosetta.onEvent(e);
@@ -43,7 +47,20 @@ export class Laboratory {
     this.world.apply(c);
   }
 
+  /** Begin a teaching session, or end the one in progress when `plan` is null. */
+  teach(plan: LessonPlan | null): void {
+    this.lesson?.restore().forEach((c) => this.apply(c));
+    this.lesson = plan && Lesson.start(plan, this.world);
+  }
+
+  get teaching(): Lesson['state'] | null {
+    return this.lesson?.state ?? null;
+  }
+
   step(): void {
+    const due = this.lesson?.step(this.world);
+    if (due === null) this.teach(null);
+    else due?.forEach((c) => this.apply(c));
     this.world.step();
     this.rosetta.step();
     this.society.step();
@@ -63,6 +80,7 @@ export class Laboratory {
       rosetta: this.rosetta.data,
       society: this.society.save(),
       discoveries: this.discoveries.data,
+      lesson: this.lesson?.save() ?? null,
     };
     return saveWorld(this.world, notes);
   }

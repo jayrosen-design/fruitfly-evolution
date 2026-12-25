@@ -51,6 +51,12 @@ export type SimEvent =
   | { type: 'death'; id: number; age: number; cause: 'age' | 'starved'; generation: number }
   | { type: 'command'; command: Command; signalId?: number };
 
+export interface Slow {
+  light: number;
+  metabolicRate: number;
+  footprint: { x: number; z: number; r: number }[];
+}
+
 export interface Egg {
   x: number;
   z: number;
@@ -89,13 +95,16 @@ export class World {
   readonly tileLit = new Float64Array(9);
   nextEntity = 1;
   disturbances: { kind: Disturbance; until: number }[] = [];
-  readonly totals = { births: 0, deaths: 0, starved: 0, eaten: 0, fruit: 0, maxGeneration: 0 };
+  readonly totals = { births: 0, deaths: 0, starved: 0, fruit: 0, maxGeneration: 0 };
   commandLog: { tick: number; command: Command }[] = [];
   light = 1;
   metabolicRate = 1;
   /** Agents under observation, with the last feature vector each attended to. Written for display and never read here. */
   readonly watched = new Map<number, Float32Array>();
   private listeners: ((e: SimEvent) => void)[] = [];
+
+  /** The fruit as the ground was last shaped around it. */
+  private footprint: Slow['footprint'] = [];
 
   constructor(cfg: SimConfig, populate = true) {
     this.cfg = { ...cfg };
@@ -303,7 +312,8 @@ export class World {
   }
 
   private fruitChanged(): void {
-    this.terrain.rebuild(this.fruit);
+    this.footprint = this.fruit.map(({ x, z, r }) => ({ x, z, r }));
+    this.terrain.rebuild(this.footprint);
   }
 
   private tendFruit(dt: number): void {
@@ -556,11 +566,20 @@ export class World {
     }
   }
 
-  /** Recompute everything derived from saved state. */
-  resume(): void {
+  /** Light, metabolism and the ground under the fruit are refreshed only now and then, so a save records them. */
+  get slow(): Slow {
+    return { light: this.light, metabolicRate: this.metabolicRate, footprint: this.footprint };
+  }
+
+  /** Rebuild what is derived from saved state. Without `slow` values, those are computed for this moment. */
+  resume(slow?: Slow): void {
     this.time = this.tick * this.cfg.dt;
     this.updateClimate();
     this.fruitChanged();
+    if (slow) {
+      Object.assign(this, slow);
+      this.terrain.rebuild(this.footprint);
+    }
     this.hash.rebuild(this.pop);
   }
 

@@ -1,6 +1,6 @@
 import type { SimConfig } from '../config';
 import { genomeSize } from '../evolution/genome';
-import { World } from '../world';
+import { World, type Slow } from '../world';
 
 /** Raise this when a saved field changes meaning, and add a step to `migrate`. */
 export const SAVE_VERSION = 1;
@@ -22,6 +22,7 @@ interface Header {
   disturbances: World['disturbances'];
   totals: World['totals'];
   commandLog: World['commandLog'];
+  slow: Slow;
   columns: [string, 'f32' | 'i32' | 'u8', number][];
   /** Anything the caller wants to travel with the world, such as its journal. */
   extra?: unknown;
@@ -60,6 +61,7 @@ export function saveWorld(w: World, extra?: unknown): ArrayBuffer {
     disturbances: w.disturbances,
     totals: w.totals,
     commandLog: w.commandLog,
+    slow: w.slow,
     columns: parts.map(([name, kind, c]) => [name, kind, c.length]),
     extra,
   };
@@ -122,7 +124,7 @@ export function loadWorld(data: ArrayBuffer): { world: World; extra: unknown } {
   Object.assign(w.totals, h.totals);
   w.commandLog = h.commandLog;
   w.tick = h.tick;
-  w.resume();
+  w.resume(h.slow);
   return { world: w, extra: h.extra };
 }
 

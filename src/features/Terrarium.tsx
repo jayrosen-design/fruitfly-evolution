@@ -43,7 +43,7 @@ const CHANGES: { id: string; label: string; note: string; set: Command[] }[] = [
   {
     id: 'twin',
     label: 'left alone',
-    note: 'Nothing is changed. Keep signalling to one world and leave this one alone.',
+    note: 'Nothing is changed and any lesson stops. Keep teaching one world and leave this one be.',
     set: [],
   },
   {
@@ -287,7 +287,7 @@ function Universes() {
       <ul className="cards">
         {CHANGES.map((c) => (
           <li key={c.id}>
-            <button type="button" onClick={() => void branch(c.set, c.label)}>
+            <button type="button" onClick={() => void branch(c.set, c.label, c.id === 'twin')}>
               <strong>{c.label[0].toUpperCase() + c.label.slice(1)}</strong>
               <small>{c.note}</small>
             </button>

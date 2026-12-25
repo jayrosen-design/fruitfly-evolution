@@ -100,7 +100,7 @@ export class Society {
   private messages = new Map<number, number>();
   private readonly near = new Int32Array(24);
   private mix = new Array(PRESS).fill(0) as number[];
-  private window = { signals: 0, answers: 0, paid: 0, births: 0, deaths: 0, starved: 0, eaten: 0 };
+  private tally = { signals: 0, answers: 0, paid: 0, births: 0, deaths: 0, starved: 0, eaten: 0 };
   private answered = new Map<number, number>();
   private rep = new Map<number, number[]>();
 
@@ -152,20 +152,20 @@ export class Society {
   }
 
   onEvent(e: SimEvent): void {
-    const { w, window } = this;
+    const { w, tally } = this;
     if (e.type === 'birth') {
-      window.births++;
+      tally.births++;
       this.data.ancestry.push({ id: e.id, a: e.a, b: e.b, generation: e.generation, born: w.time, died: -1 });
       if (this.data.ancestry.length > 6000) this.data.ancestry.splice(0, 1000);
     } else if (e.type === 'death') {
-      window.deaths++;
-      if (e.cause === 'starved') window.starved++;
+      tally.deaths++;
+      if (e.cause === 'starved') tally.starved++;
       this.data.deathAges.push(Math.round((e.age / w.cfg.dayLength) * 100) / 100);
       if (this.data.deathAges.length > 2000) this.data.deathAges.shift();
       const a = this.data.ancestry.findLast((q) => q.id === e.id);
       if (a) a.died = w.time;
     } else if (e.type === 'signal') {
-      window.signals++;
+      tally.signals++;
       if (e.signal === PRESS) return;
       this.mix[e.signal]++;
       let r = this.rep.get(e.id);
@@ -178,13 +178,13 @@ export class Society {
       r[e.signal + 1]++;
     } else if (e.type === 'respond') {
       if (!e.source) return;
-      window.answers++;
+      tally.answers++;
       const k = pack(e.source, e.id);
       this.messages.set(k, (this.messages.get(k) ?? 0) + 1);
       this.answered.set(e.id, w.time);
     } else if (e.type === 'meal') {
       const t = this.answered.get(e.id);
-      if (t !== undefined && w.time - t < 20) window.paid++;
+      if (t !== undefined && w.time - t < 20) tally.paid++;
       this.answered.delete(e.id);
     }
   }
@@ -225,7 +225,7 @@ export class Society {
   }
 
   private sample(): void {
-    const { w, window: q } = this;
+    const { w, tally: q } = this;
     const p = w.pop;
     const rows = [...p.rows.slice(0, p.count)];
     const n = Math.max(1, rows.length);
@@ -270,7 +270,7 @@ export class Society {
       complexity: strong / Math.max(1, Math.min(40, rows.length)),
     };
     m.intake = Math.max(0, m.intake);
-    this.window = {
+    this.tally = {
       signals: 0,
       answers: 0,
       paid: 0,

@@ -6,11 +6,13 @@ import {
   assess,
   lifts,
   MIN_PROBES,
+  MIN_REFERENCE,
   STATES,
   type AgentEntry,
   type HumanEntry,
   type Status as Verdict,
 } from '../simulation/analytics/rosetta';
+import { FULL_LESSON } from '../simulation/experiments/lesson';
 import { PLATFORM } from '../simulation/environment/terrain';
 import { SHAPES } from '../simulation/senses/shapes';
 import { activeWorld, command, universes, useApp, view } from '../store/app';
@@ -28,12 +30,12 @@ const EXPLAIN: Record<Verdict, string> = {
   Collecting: `Show it at least ${MIN_PROBES} times without food nearby to test for a response.`,
   'Correlation only':
     'It has appeared with food, but has never been tested alone. Nothing can be said about learning yet.',
-  'Attraction, cause unknown':
-    'Agents approach it more than chance. Learning has not been separated from curiosity or innate preference.',
+  'Attraction, cause unknown': `Agents approach it more than chance. Learning has not been separated from curiosity or innate preference: that takes ${MIN_REFERENCE} showings before any pairing, and a clear rise after it.`,
   'Supported association':
     'Agents approach it without food, more than before pairing or more than signals that were never paired.',
   'Generalised association': 'The response also holds at three or more places far from any pairing.',
-  'Not supported': 'Approach does not differ reliably from an identical world without the signal.',
+  'Not supported':
+    'Approach is not reliably higher than in an identical world without the signal, or is higher by less than five points.',
 };
 
 function Composer() {
@@ -135,12 +137,14 @@ function Composer() {
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => universes.get(id)?.lesson({ spec, before: 5, pairings: 14, after: 8 })}
-        >
-          Run a full lesson: 5 tests, 14 pairings, 8 tests
-        </button>
+        <>
+          <button type="button" onClick={() => universes.get(id)?.lesson({ spec, ...FULL_LESSON })}>
+            Run a full lesson
+          </button>
+          <p className="note">
+            {`${FULL_LESSON.before} tests, ${FULL_LESSON.pairings} pairings with food, then ${FULL_LESSON.after} tests: 20 simulated minutes, or 2 minutes at 10x. As in laboratory studies, food is withheld during the tests, so some agents will starve.`}
+          </p>
+        </>
       )}
       <div className="field">
         Send a vibration through the ground
@@ -239,15 +243,19 @@ function Entry({ h, all }: { h: HumanEntry; all: HumanEntry[] }) {
       <p className="note">{EXPLAIN[a.status]}</p>
       {a.probes > 0 && <Rates value={a.response} base={a.baseline} ci={a.responseCI} />}
       <dl className="facts">
-        <Fact label="Showings">{`${h.presentations.length}, ${a.paired} with food`}</Fact>
+        <Fact label="Showings">{`${h.presentations.length}, ${a.paired} beside food`}</Fact>
         <Fact label="Confidence">{a.probes >= 2 ? `${p3(a.p)}, ${a.probes} tests` : 'Not enough tests'}</Fact>
         <Fact label="Agents that approached">{count(h.agents.length)}</Fact>
         <Fact label="Generations">{h.generations.length}</Fact>
-        <Fact label="Before pairing">
-          {a.before === null ? 'Not tested' : `${(a.before * 100).toFixed(0)} points above no signal`}
+        <Fact label="Rise since before pairing">
+          {a.before === null || a.learnedP === null
+            ? 'Not tested'
+            : `${((a.response - a.baseline - a.before) * 100).toFixed(0)} points, ${p3(a.learnedP)}`}
         </Fact>
         <Fact label="At new places">
-          {a.elsewhere === null ? 'Not tested' : `${pct(a.elsewhere)} over ${a.places} places`}
+          {a.elsewhere === null
+            ? 'Not tested'
+            : `${pct(a.elsewhere)} over ${a.places} place${a.places === 1 ? '' : 's'}`}
         </Fact>
         <Fact label="Living agents that value it">{pct(knows)}</Fact>
         <Fact label="First shown">{`Day ${(h.first / DAY).toFixed(1)}`}</Fact>
