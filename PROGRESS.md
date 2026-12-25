@@ -17,7 +17,7 @@ As of 25 December 2026.
 | 9 | One world becomes two | Works | same, and in the browser |
 | 10 | Desktop and phone | Works in emulation | `scripts/e2e.mjs`. No real phone was used |
 | 11 | No outside service | Works | same, and requests watched in the browser |
-| 12 | No invented findings | Holds in one world with learning off | same. The false alarm rate is not measured |
+| 12 | No invented findings | Mostly holds. 1 false finding in 60 worlds with nothing to find | same, and `npm run alarms` |
 
 ## The phases
 
@@ -27,15 +27,15 @@ As of 25 December 2026.
 | 2 Learning and memory | Done |
 | 3 Human signals and dictionary | Done |
 | 4 Agent signals and social learning | Built. Social learning is supported. Useful signalling between agents has not been shown |
-| 5 Culture and generations | Built and tested. **Transmission across generations is not supported** |
+| 5 Culture and generations | Built and tested. **Transmission across generations is not supported**. What stands in the way has been measured |
 | 6 Research platform | Experiments, statistics, export, replay and command line done. No server |
 
 ## Not done
 
 - WebGPU, Rust and WebAssembly
-- Telling human users apart
 - A server that keeps a world running
-- A floor that grows with the population in the app
+- Traditions. No remedy tried so far worked
+- An interface for several human users
 
 ## Not checked
 

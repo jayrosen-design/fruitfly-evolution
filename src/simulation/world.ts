@@ -505,9 +505,9 @@ export class World {
       if (time - p.lastReward[i] > 5) p.mealClock[i] = 0;
       const onset = Math.exp(-p.mealClock[i] / ADAPTATION);
       p.mealClock[i] += dt;
-      p.dopamine[i] = reinforce(p, i, r, p.genes[g + G.learnRate] * onset) * onset;
+      p.dopamine[i] = reinforce(p, i, r, p.genes[g + G.learnRate] * onset, cfg.sharedError) * onset;
       reinforceSignals(p, i, r, dt * onset, cfg.socialLearning && cfg.communication);
-      if (r > 0) rememberPlace(p, i, r * dt, this.rng);
+      if (r > 0) rememberPlace(p, i, r * dt, onset, this.rng);
       if (time - p.lastReward[i] > 20) p.note(i, time, r > 0 ? LOG.MEAL : LOG.BITTER, r);
     } else p.dopamine[i] *= 0.9;
     if (r !== 0) p.lastReward[i] = time;
@@ -516,6 +516,10 @@ export class World {
     if (this.tick % 5 === i % 5) {
       const keep = Math.exp((-5 * dt) / 7);
       for (let k = o; k < o + NC * NS; k++) p.signalTrace[k] *= keep;
+      const cues = p.cueTrace.length / p.cap;
+      for (let k = i * cues; k < (i + 1) * cues; k++) p.cueTrace[k] *= keep;
+      // Without this, only signals that pay would teach anything, and no light could come to mean that none will.
+      if (cues && cfg.learning && r === 0) reinforceSignals(p, i, 0, dt * 5, false);
       smellSignals(this, i, dt * 5, probe);
     }
   }

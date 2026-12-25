@@ -189,8 +189,9 @@ export class Stage {
     this.drawn = new Float32Array(cfg.maxAgents * 4);
 
     const { scene } = this;
+    const { size } = this.rig;
     scene.background = new THREE.Color(0x0a0b0d);
-    scene.fog = new THREE.Fog(0x0a0b0d, 70, 230);
+    scene.fog = new THREE.Fog(0x0a0b0d, 70 * size, 230 * size);
     scene.environment = surroundings(this.renderer);
     scene.add(
       this.habitat.group,
@@ -205,7 +206,14 @@ export class Stage {
     const { sun } = this;
     sun.castShadow = detail.shadows;
     sun.shadow.mapSize.setScalar(quality === 'high' ? 2048 : 1024);
-    Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 4, far: 90 });
+    Object.assign(sun.shadow.camera, {
+      left: -26 * size,
+      right: 26 * size,
+      top: 22 * size,
+      bottom: -22 * size,
+      near: 4,
+      far: 90 * size,
+    });
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.04;
     sun.shadow.radius = 3;
@@ -227,7 +235,7 @@ export class Stage {
     this.shaft.renderOrder = 9;
     scene.add(this.shaft);
 
-    const motes = new Float32Array(detail.dust * 3).map((_, i) =>
+    const motes = new Float32Array(Math.round(detail.dust * size) * 3).map((_, i) =>
       i % 3 === 0 ? (Math.random() - 0.5) * w : i % 3 === 1 ? Math.random() * h : (Math.random() - 0.5) * d,
     );
     this.dust = new THREE.Points(
@@ -581,7 +589,7 @@ export class Stage {
     const l = this.light;
     const a = Math.PI * (0.16 + 0.68 * Math.min(1, day / 0.62));
     const { sun, moon, fill } = this;
-    sun.position.set(-Math.cos(a) * 26, 14 + Math.sin(a) * 24, 13);
+    sun.position.set(-Math.cos(a) * 26, 14 + Math.sin(a) * 24, 13).multiplyScalar(this.rig.size);
     const low = 1 - Math.sin(a);
     sun.color.setRGB(1, 0.86 - 0.22 * low, 0.66 - 0.36 * low);
     sun.intensity = 4.6 * l;

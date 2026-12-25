@@ -18,6 +18,9 @@ class ColumnStore {
   readonly k: number;
   /** Recurrent units. */
   readonly H: number;
+  /** Memory cells that reach the signalling policy and the remembered places. None, unless switched on. */
+  protected readonly toSignals: number;
+  protected readonly toPlaces: number;
   readonly columns: Record<string, Column> = {};
 
   constructor(cfg: SimConfig) {
@@ -25,6 +28,8 @@ class ColumnStore {
     this.K = cfg.kcCount;
     this.k = Math.max(2, Math.round(cfg.kcCount * cfg.kcActive));
     this.H = cfg.hidden;
+    this.toSignals = cfg.attentiveSignals ? this.K : 0;
+    this.toPlaces = cfg.placeCues ? this.K : 0;
   }
 
   private add<T extends Column>(name: string, column: T): T {
@@ -144,6 +149,9 @@ export class Population extends ColumnStore {
   readonly signalInnate = this.inherited('signalInnate');
   readonly signalLearned = this.f32('signalLearned', NC * NS);
   readonly signalTrace = this.f32('signalTrace', NC * NS);
+  /** The same for each memory cell of what was attended lately. Empty unless `attentiveSignals` is on. */
+  readonly cueLearned = this.f32('cueLearned', this.toSignals * NS);
+  readonly cueTrace = this.f32('cueTrace', this.toSignals * NS);
   readonly heard = this.f32('heard', NS);
   readonly hidden = this.f32('hidden', this.H);
   readonly input = this.f32('input', NI);
@@ -155,6 +163,9 @@ export class Population extends ColumnStore {
   readonly active = this.u8('active', this.k);
   /** Two remembered feeding places as [x, z, strength]. */
   readonly places = this.f32('places', 6);
+  /** How strongly each memory cell stands for each of the two places, and how strongly each is being recalled. */
+  readonly placeLink = this.f32('placeLink', this.toPlaces * 2);
+  readonly placeCue = this.f32('placeCue', 2);
   /** Own history as [time, kind, value]; `logCount` is the number ever written. */
   readonly log = this.f32('log', LOG_LENGTH * 3);
   readonly logCount = this.i32('logCount');

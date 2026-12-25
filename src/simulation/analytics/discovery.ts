@@ -38,12 +38,20 @@ export interface Discovery {
   experiment: string;
 }
 
+interface Mark {
+  t: number;
+  tile: number;
+  id: number;
+}
+
 export interface DiscoveryData {
   found: Discovery[];
   /** Criteria met once and waiting for a second, later confirmation. */
   pending: Record<string, number>;
   answers: { t: number; tile: number }[];
-  presses: { t: number; tile: number }[];
+  presses: Mark[];
+  /** Which agent stood on which tile, once a second. */
+  stays: Mark[];
   /** State at the last time a barrier was lifted. */
   reunion: { t: number; west: number[]; east: number[]; producers: number[][] } | null;
   barrierSince: number;
@@ -54,11 +62,32 @@ export const ALPHA = 0.001;
 /** The same threshold for tests that use a normal approximation. */
 const Z = 3.6;
 const RECHECK = 40;
+/** Cases that must be expected by chance before a normal approximation is used. */
+const MIN_EXPECTED = 5;
+
+/** For each agent with at least `least` marks, the number of its hits for each mark. Every agent counts once. */
+function perAgent(marks: Mark[], hits: Mark[], least = 1): number[] {
+  const count = (list: Mark[]) => {
+    const own = new Map<number, number>();
+    list.forEach((q) => own.set(q.id, (own.get(q.id) ?? 0) + 1));
+    return own;
+  };
+  const hit = count(hits);
+  return [...count(marks)].filter(([, n]) => n >= least).map(([id, n]) => (hit.get(id) ?? 0) / n);
+}
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 /** Looks for events that meet written criteria. Nothing here runs on a timer or feeds back into the simulation. */
 export class DiscoveryEngine {
-  data: DiscoveryData = { found: [], pending: {}, answers: [], presses: [], reunion: null, barrierSince: -1 };
+  data: DiscoveryData = {
+    found: [],
+    pending: {},
+    answers: [],
+    presses: [],
+    stays: [],
+    reunion: null,
+    barrierSince: -1,
+  };
   private readonly rng = new Rng(4242);
   private readonly past = new Map<number, [number, number]>();
   private pastTime = 0;
@@ -73,8 +102,7 @@ export class DiscoveryEngine {
   onEvent(e: SimEvent): void {
     const { w, data } = this;
     if (e.type === 'press') {
-      data.presses.push({ t: w.time, tile: e.tile });
-      if (data.presses.length > 3000) data.presses.splice(0, 500);
+      data.presses.push({ t: w.time, tile: e.tile, id: e.id });
     } else if (e.type === 'command' && e.command.do === 'fruit') {
       const { platform } = w.terrain;
       const last = data.presses[data.presses.length - 1];
@@ -139,6 +167,7 @@ export class DiscoveryEngine {
   step(): void {
     const { w } = this;
     if (w.tick % 80 === 0) this.movement();
+    if (w.tick % 10 === 0) this.standing();
     if (w.tick % 200 !== 0 || w.pop.count < 12) return;
     this.associations();
     this.agentSignals();
@@ -147,10 +176,37 @@ export class DiscoveryEngine {
     this.gathering();
   }
 
+  private standing(): void {
+    const { pop: p, terrain, time: t } = this.w;
+    const { stays } = this.data;
+    for (let n = 0; n < p.count; n++) {
+      const i = p.rows[n];
+      const tile = p.mode[i] === MODE.FLY ? -1 : terrain.tileAt(p.x[i], p.z[i]);
+      if (tile >= 0) stays.push({ t, tile, id: p.id[i] });
+    }
+    this.trim();
+  }
+
+  /**
+   * Forget the oldest marks since the first answer. Those from before it are the baseline and stay. Both lists are cut
+   * at the same moment, because presses are divided by time.
+   */
+  private trim(): void {
+    const { data } = this;
+    const start = data.answers.length ? data.answers[0].t : 0;
+    const recent = data.stays.filter((q) => q.t >= start);
+    if (recent.length <= 2500) return;
+    const cut = recent[500].t;
+    const keep = (q: Mark) => q.t < start || q.t >= cut;
+    data.presses = data.presses.filter(keep);
+    data.stays = data.stays.filter(keep);
+  }
+
   private associations(): void {
     const { w, rosetta } = this;
     const p = w.pop;
     const { human } = rosetta.data;
+    const taught = new Set(rosetta.data.fedInLight);
     const controlSpec: SignalSpec = signal('cross', 140);
     human.forEach((h) => {
       const a = assess(h, human);
@@ -223,7 +279,7 @@ export class DiscoveryEngine {
         const i = p.rows[n];
         const v = values[n] - control[n];
         if (!fed.has(p.id[i])) (p.observed[i] > 2 ? watched : unexposed).push(v);
-        if (w.time - p.age[i] > h.lastPaired + 5) {
+        if (w.time - p.age[i] > h.lastPaired + 5 && !taught.has(p.id[i])) {
           later.push(values[n] > KNOWS ? 1 : 0);
           laterControl.push(control[n] > KNOWS ? 1 : 0);
         }
@@ -261,12 +317,12 @@ export class DiscoveryEngine {
             kind: 'tradition',
             title: `Possible tradition: ${h.name.toLowerCase()}`,
             summary:
-              'Agents born after the last time this signal was paired with food value it, and do not value a signal that has never been shown.',
+              'Agents born after the last time this signal was paired with food, and never fed while any light was on, value it. They do not value a signal that has never been shown.',
             evidence: [
               ['Born later and value it', pct(mean(later))],
               ['Same agents, unshown signal', pct(mean(laterControl))],
               ['Population before it was first shown', pct(h.valuedAtFirst)],
-              ['Agents born later', String(later.length)],
+              ['Agents counted', String(later.length)],
               ['Days since last pairing', ((w.time - h.lastPaired) / w.cfg.dayLength).toFixed(1)],
             ],
             p: q,
@@ -287,7 +343,11 @@ export class DiscoveryEngine {
     const { agent } = rosetta.data;
     agent.forEach((a) => {
       if (a.count < 80 || a.agents.length < 12) return;
-      const l = lifts(a, agent);
+      // The approximation below needs enough expected cases. Three uses where a third of one is expected prove nothing.
+      const signallers = Math.min(a.count, a.agents.length);
+      const l = lifts(a, agent).map((v, s) =>
+        signallers * shareElsewhere(a, agent, s) < MIN_EXPECTED ? 0 : v,
+      );
       const k = l.indexOf(Math.max(...l));
       const base = shareElsewhere(a, agent, k);
       const expected = a.count * base;
@@ -417,29 +477,44 @@ export class DiscoveryEngine {
     const counts = new Array(9).fill(0) as number[];
     data.answers.forEach((a) => counts[a.tile]++);
     const tile = counts.indexOf(Math.max(...counts));
-    const start = data.answers.find((a) => a.tile === tile)!.t;
-    const before = data.presses.filter((q) => q.t < start);
-    const after = data.presses.filter((q) => q.t >= start);
-    if (counts[tile] < 8 || before.length < 20 || after.length < 40 || w.time - start < 120) return;
-    const x = before.filter((q) => q.tile === tile).length / before.length;
-    const y = after.filter((q) => q.tile === tile).length / after.length;
-    const pool = (x * before.length + y * after.length) / (before.length + after.length);
-    const z = (y - x) / Math.sqrt(pool * (1 - pool) * (1 / before.length + 1 / after.length) + 1e-9);
-    if (z < Z || y < x * 1.4) return;
+    const start = data.answers[0].t;
+    const old = (q: Mark) => q.t < start;
+    const since = (q: Mark) => q.t >= start;
+    const here = (q: Mark) => q.t >= start && q.tile === tile;
+    const { presses, stays } = data;
+    const before = perAgent(
+      presses.filter(old),
+      presses.filter((q) => old(q) && q.tile === tile),
+    );
+    const after = perAgent(presses.filter(since), presses.filter(here));
+    if (counts[tile] < 8 || before.length < 12 || after.length < 12 || w.time - start < 120) return;
+    const [x, y] = [mean(before), mean(after)];
+    if (y < x * 1.4) return;
+    const q = shuffleTest(after, before, this.rng);
+    if (q >= ALPHA) return;
+    // Food near the tile brings agents there, and agents on a tile press it. That raises the share above but not how
+    // often they press for the time they stand there. The baseline is any tile, or few agents would have one.
+    const slow = perAgent(stays.filter(old), presses.filter(old), 3);
+    const fast = perAgent(stays.filter(here), presses.filter(here), 3);
+    if (slow.length < 12 || fast.length < 12 || shuffleTest(fast, slow, this.rng) >= 0.05) return;
     this.report({
       kind: 'reciprocal',
       title: `Potential reciprocal exchange at tile ${tile + 1}`,
-      summary: 'Agents press the tile you answer more often than they did before you began to answer it.',
+      summary:
+        'More of the presses of each agent go to the tile you answer than before you began, and agents that stand there press more often.',
       evidence: [
-        ['Share of presses on this tile before', pct(x)],
-        ['Share since', pct(y)],
+        ['Share of presses on this tile before, per agent', pct(x)],
+        ['Share since, per agent', pct(y)],
+        ['Presses for each minute on a tile before', (60 * mean(slow)).toFixed(1)],
+        ['For each minute on this tile since', (60 * mean(fast)).toFixed(1)],
         ['Your answers', String(counts[tile])],
-        ['Presses since', String(after.length)],
+        ['Agents pressing before', String(before.length)],
+        ['Agents pressing since', String(after.length)],
       ],
-      p: Math.exp(-0.5 * z * z) / 2,
-      test: 'Two-proportion test over presses',
+      p: q,
+      test: 'Permutation tests over agents, the second at 0.05',
       alternatives: [
-        'Food near the tile brings agents there, and agents on a tile press it. The level 9 experiment uses a yoked control for this.',
+        'Agents may press more because they feed nearby, whatever led to the food. The level 9 experiment uses a yoked control for this.',
         'Repeating what paid is operant learning. It is not evidence of an intention to communicate.',
       ],
       experiment: 'reciprocal',

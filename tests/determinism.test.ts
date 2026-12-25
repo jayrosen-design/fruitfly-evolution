@@ -46,6 +46,21 @@ describe('determinism', () => {
     });
   });
 
+  it('keeps every column of the optional brain through a save and a load', () => {
+    const cfg = small({
+      sharedError: true,
+      jointAttention: true,
+      conformist: true,
+      attentiveSignals: true,
+      placeCues: true,
+    });
+    const whole = play(new World(cfg), 1500);
+    const { cueLearned, placeLink } = whole.pop;
+    expect([cueLearned, placeLink].map((c) => c.some((v) => v !== 0))).toEqual([true, true]);
+    const { world } = loadWorld(saveWorld(play(new World(cfg), 700)));
+    expect(fingerprint(play(world, 1500))).toBe(fingerprint(whole));
+  });
+
   it('repeats a stretch of history from a snapshot and the command log', () => {
     const w = play(new World(small()), 200);
     const snapshot = saveWorld(w);
@@ -99,6 +114,16 @@ describe('determinism', () => {
     [one, two].forEach((lab) => lab.run(200));
     expect(one.rosetta.data.human[0].presentations).toHaveLength(1);
     expect(two.rosetta.data.human[0]?.presentations ?? []).toHaveLength(0);
+  });
+
+  it('assumes that anybody in an older save may have eaten in the light', () => {
+    const one = new Laboratory(new World(small()));
+    one.run(100);
+    const { fedInLight, ...older } = one.rosetta.data;
+    expect(fedInLight).toEqual([]);
+    one.rosetta.data = older as typeof one.rosetta.data;
+    const two = Laboratory.load(one.save());
+    expect(two.rosetta.data.fedInLight).toHaveLength(two.world.pop.count);
   });
 
   it('branches into copies that are identical until one of them is changed', () => {

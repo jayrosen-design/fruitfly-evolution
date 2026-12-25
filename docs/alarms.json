@@ -1,0 +1,838 @@
+{
+ "note": "How often the discovery journal reports something that cannot be there. Written by scripts/false-alarms.ts and put together from several runs. Each world counts once. Intervals are Wilson 95% intervals.",
+ "report": [
+  {
+   "seeds": [
+    13001,
+    13060
+   ],
+   "condition": "nothing to find",
+   "worlds": 60,
+   "days": 8,
+   "any": 1,
+   "ci": [
+    0.002948083860873681,
+    0.08855338226779479
+   ],
+   "rows": [
+    {
+     "kind": "association",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "combination",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "social-learning",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "tradition",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "agent-signal",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "divergence",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "transmission",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "reciprocal",
+     "false": true,
+     "worlds": 1,
+     "findings": 1,
+     "ci": [
+      0.002948083860873681,
+      0.08855338226779479
+     ]
+    },
+    {
+     "kind": "gathering",
+     "false": false,
+     "worlds": 9,
+     "findings": 10,
+     "ci": [
+      0.08097349242295687,
+      0.26114825891159615
+     ]
+    },
+    {
+     "kind": "group-movement",
+     "false": false,
+     "worlds": 1,
+     "findings": 1,
+     "ci": [
+      0.002948083860873681,
+      0.08855338226779479
+     ]
+    }
+   ],
+   "alarms": [
+    {
+     "seed": 13045,
+     "kind": "reciprocal",
+     "title": "Potential reciprocal exchange at tile 5",
+     "p": 0.0004997501249375312,
+     "evidence": [
+      [
+       "Share of presses on this tile before, per agent",
+       "3%"
+      ],
+      [
+       "Share since, per agent",
+       "25%"
+      ],
+      [
+       "Presses for each minute on a tile before",
+       "3.7"
+      ],
+      [
+       "For each minute on this tile since",
+       "8.1"
+      ],
+      [
+       "Your answers",
+       "30"
+      ],
+      [
+       "Agents pressing before",
+       "24"
+      ],
+      [
+       "Agents pressing since",
+       "82"
+      ]
+     ],
+     "day": 7.083333333333333
+    }
+   ]
+  },
+  {
+   "seeds": [
+    10001,
+    10060
+   ],
+   "condition": "no watching",
+   "worlds": 60,
+   "days": 8,
+   "any": 0,
+   "ci": [
+    0,
+    0.060173930477932895
+   ],
+   "rows": [
+    {
+     "kind": "social-learning",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "tradition",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.060173930477932895
+     ]
+    },
+    {
+     "kind": "gathering",
+     "false": false,
+     "worlds": 21,
+     "findings": 26,
+     "ci": [
+      0.24167601723815485,
+      0.47637616190522497
+     ]
+    },
+    {
+     "kind": "group-movement",
+     "false": false,
+     "worlds": 1,
+     "findings": 1,
+     "ci": [
+      0.002948083860873681,
+      0.08855338226779479
+     ]
+    }
+   ],
+   "alarms": [],
+   "note": "Run before the criteria for repeated signals and reciprocal exchange were corrected. Neither affects the two kinds that are false here. The row for repeated signals is left out, because it used the old criterion."
+  },
+  {
+   "seeds": [
+    13001,
+    13040
+   ],
+   "condition": "only answers",
+   "worlds": 40,
+   "days": 8,
+   "any": 0,
+   "ci": [
+    0,
+    0.08762453925039232
+   ],
+   "rows": [
+    {
+     "kind": "reciprocal",
+     "false": false,
+     "worlds": 29,
+     "findings": 29,
+     "ci": [
+      0.5716474916687543,
+      0.8389214656685691
+     ]
+    },
+    {
+     "kind": "gathering",
+     "false": false,
+     "worlds": 23,
+     "findings": 29,
+     "ci": [
+      0.4219480043605999,
+      0.7149083147518411
+     ]
+    },
+    {
+     "kind": "agent-signal",
+     "false": false,
+     "worlds": 17,
+     "findings": 20,
+     "ci": [
+      0.2850916852481588,
+      0.5780519956394001
+     ]
+    },
+    {
+     "kind": "group-movement",
+     "false": false,
+     "worlds": 1,
+     "findings": 1,
+     "ci": [
+      0.004426717407794919,
+      0.1288165948800778
+     ]
+    }
+   ],
+   "alarms": []
+  },
+  {
+   "seeds": [
+    13001,
+    13040
+   ],
+   "condition": "answers without learning",
+   "worlds": 40,
+   "days": 8,
+   "any": 2,
+   "ci": [
+    0.013820377146101093,
+    0.165041708179252
+   ],
+   "rows": [
+    {
+     "kind": "reciprocal",
+     "false": true,
+     "worlds": 2,
+     "findings": 2,
+     "ci": [
+      0.013820377146101093,
+      0.165041708179252
+     ]
+    },
+    {
+     "kind": "gathering",
+     "false": false,
+     "worlds": 15,
+     "findings": 20,
+     "ci": [
+      0.24222773535791722,
+      0.529678399454681
+     ]
+    }
+   ],
+   "alarms": [
+    {
+     "seed": 13013,
+     "kind": "reciprocal",
+     "title": "Potential reciprocal exchange at tile 5",
+     "p": 0.0004997501249375312,
+     "evidence": [
+      [
+       "Share of presses on this tile before, per agent",
+       "4%"
+      ],
+      [
+       "Share since, per agent",
+       "31%"
+      ],
+      [
+       "Presses for each minute on a tile before",
+       "2.2"
+      ],
+      [
+       "For each minute on this tile since",
+       "4.3"
+      ],
+      [
+       "Your answers",
+       "19"
+      ],
+      [
+       "Agents pressing before",
+       "23"
+      ],
+      [
+       "Agents pressing since",
+       "43"
+      ]
+     ],
+     "day": 2.5
+    },
+    {
+     "seed": 13016,
+     "kind": "reciprocal",
+     "title": "Potential reciprocal exchange at tile 5",
+     "p": 0.0004997501249375312,
+     "evidence": [
+      [
+       "Share of presses on this tile before, per agent",
+       "6%"
+      ],
+      [
+       "Share since, per agent",
+       "55%"
+      ],
+      [
+       "Presses for each minute on a tile before",
+       "3.1"
+      ],
+      [
+       "For each minute on this tile since",
+       "5.1"
+      ],
+      [
+       "Your answers",
+       "117"
+      ],
+      [
+       "Agents pressing before",
+       "30"
+      ],
+      [
+       "Agents pressing since",
+       "39"
+      ]
+     ],
+     "day": 5.916666666666667
+    }
+   ]
+  },
+  {
+   "seeds": [
+    13001,
+    13024
+   ],
+   "condition": "a full lesson",
+   "worlds": 24,
+   "any": 0,
+   "ci": [
+    0,
+    0.13798057582897535
+   ],
+   "rows": [
+    {
+     "kind": "association",
+     "false": false,
+     "worlds": 15,
+     "findings": 15,
+     "ci": [
+      0.42709619037907065,
+      0.7884086656636855
+     ]
+    },
+    {
+     "kind": "social-learning",
+     "false": false,
+     "worlds": 18,
+     "findings": 18,
+     "ci": [
+      0.5510017468789357,
+      0.8800079652065768
+     ]
+    },
+    {
+     "kind": "gathering",
+     "false": false,
+     "worlds": 5,
+     "findings": 5,
+     "ci": [
+      0.09244689104788088,
+      0.40470844485235474
+     ]
+    },
+    {
+     "kind": "agent-signal",
+     "false": false,
+     "worlds": 10,
+     "findings": 10,
+     "ci": [
+      0.24467347246538232,
+      0.6116566235061137
+     ]
+    },
+    {
+     "kind": "tradition",
+     "false": false,
+     "worlds": 2,
+     "findings": 2,
+     "ci": [
+      0.023158327842973492,
+      0.258492152014506
+     ]
+    }
+   ],
+   "alarms": []
+  },
+  {
+   "seeds": [
+    13001,
+    13024
+   ],
+   "condition": "a lesson without learning",
+   "worlds": 24,
+   "any": 0,
+   "ci": [
+    0,
+    0.13798057582897535
+   ],
+   "rows": [
+    {
+     "kind": "association",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.13798057582897535
+     ]
+    },
+    {
+     "kind": "combination",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.13798057582897535
+     ]
+    },
+    {
+     "kind": "social-learning",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.13798057582897535
+     ]
+    },
+    {
+     "kind": "tradition",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.13798057582897535
+     ]
+    },
+    {
+     "kind": "transmission",
+     "false": true,
+     "worlds": 0,
+     "findings": 0,
+     "ci": [
+      0,
+      0.13798057582897535
+     ]
+    },
+    {
+     "kind": "gathering",
+     "false": false,
+     "worlds": 1,
+     "findings": 1,
+     "ci": [
+      0.0073932653548051215,
+      0.2024222624884223
+     ]
+    }
+   ],
+   "alarms": []
+  },
+  {
+   "seeds": [
+    13001,
+    13020
+   ],
+   "condition": "as in the app",
+   "worlds": 20,
+   "days": 8,
+   "any": 0,
+   "ci": [
+    0,
+    0.1611301254949332
+   ],
+   "rows": [
+    {
+     "kind": "gathering",
+     "false": false,
+     "worlds": 10,
+     "findings": 13,
+     "ci": [
+      0.2992949144298199,
+      0.70070508557018
+     ]
+    },
+    {
+     "kind": "agent-signal",
+     "false": false,
+     "worlds": 13,
+     "findings": 17,
+     "ci": [
+      0.43285051021946475,
+      0.8188104521320554
+     ]
+    },
+    {
+     "kind": "social-learning",
+     "false": false,
+     "worlds": 9,
+     "findings": 9,
+     "ci": [
+      0.25819502085709295,
+      0.6579179916924003
+     ]
+    }
+   ],
+   "alarms": []
+  }
+ ],
+ "firstMeasurement": {
+  "note": "The first run, with the earlier criteria for repeated signals and reciprocal exchange. Its false findings led to the correction, so the condition was measured again on new worlds.",
+  "report": [
+   {
+    "seeds": [
+     10001,
+     10060
+    ],
+    "condition": "nothing to find",
+    "worlds": 60,
+    "days": 8,
+    "any": 5,
+    "ci": [
+     0.0361199240504859,
+     0.18069168468112481
+    ],
+    "rows": [
+     {
+      "kind": "association",
+      "false": true,
+      "worlds": 0,
+      "findings": 0,
+      "ci": [
+       0,
+       0.060173930477932895
+      ]
+     },
+     {
+      "kind": "combination",
+      "false": true,
+      "worlds": 0,
+      "findings": 0,
+      "ci": [
+       0,
+       0.060173930477932895
+      ]
+     },
+     {
+      "kind": "social-learning",
+      "false": true,
+      "worlds": 0,
+      "findings": 0,
+      "ci": [
+       0,
+       0.060173930477932895
+      ]
+     },
+     {
+      "kind": "tradition",
+      "false": true,
+      "worlds": 0,
+      "findings": 0,
+      "ci": [
+       0,
+       0.060173930477932895
+      ]
+     },
+     {
+      "kind": "agent-signal",
+      "false": true,
+      "worlds": 3,
+      "findings": 3,
+      "ci": [
+       0.01714919117914121,
+       0.13700734625099836
+      ]
+     },
+     {
+      "kind": "divergence",
+      "false": true,
+      "worlds": 0,
+      "findings": 0,
+      "ci": [
+       0,
+       0.060173930477932895
+      ]
+     },
+     {
+      "kind": "transmission",
+      "false": true,
+      "worlds": 0,
+      "findings": 0,
+      "ci": [
+       0,
+       0.060173930477932895
+      ]
+     },
+     {
+      "kind": "reciprocal",
+      "false": true,
+      "worlds": 2,
+      "findings": 2,
+      "ci": [
+       0.009189126490150246,
+       0.11363987528925378
+      ]
+     },
+     {
+      "kind": "gathering",
+      "false": false,
+      "worlds": 2,
+      "findings": 2,
+      "ci": [
+       0.009189126490150246,
+       0.11363987528925378
+      ]
+     }
+    ],
+    "alarms": [
+     {
+      "seed": 10009,
+      "kind": "agent-signal",
+      "title": "Repeated use of two pulses while on the platform",
+      "p": 6.244552511301794e-05,
+      "evidence": [
+       [
+        "Times observed",
+        "204"
+       ],
+       [
+        "Agents",
+        "113"
+       ],
+       [
+        "Share produced in this state",
+        "2%"
+       ],
+       [
+        "Same share for other signals",
+        "0%"
+       ],
+       [
+        "Listeners that came",
+        "3%"
+       ],
+       [
+        "Same, beside a silent agent",
+        "3%"
+       ]
+      ],
+      "day": 0.75
+     },
+     {
+      "seed": 10011,
+      "kind": "agent-signal",
+      "title": "Repeated use of chemical A while on the platform",
+      "p": 5.124506147087406e-07,
+      "evidence": [
+       [
+        "Times observed",
+        "178"
+       ],
+       [
+        "Agents",
+        "111"
+       ],
+       [
+        "Share produced in this state",
+        "2%"
+       ],
+       [
+        "Same share for other signals",
+        "0%"
+       ],
+       [
+        "Listeners that came",
+        "3%"
+       ],
+       [
+        "Same, beside a silent agent",
+        "4%"
+       ]
+      ],
+      "day": 0.5
+     },
+     {
+      "seed": 10012,
+      "kind": "reciprocal",
+      "title": "Potential reciprocal exchange at tile 5",
+      "p": 0.0001360722754109494,
+      "evidence": [
+       [
+        "Share of presses on this tile before",
+        "5%"
+       ],
+       [
+        "Share since",
+        "22%"
+       ],
+       [
+        "Your answers",
+        "19"
+       ],
+       [
+        "Presses since",
+        "247"
+       ]
+      ],
+      "day": 3.0833333333333335
+     },
+     {
+      "seed": 10028,
+      "kind": "agent-signal",
+      "title": "Repeated use of chemical B while on the platform",
+      "p": 0.0005020194812417195,
+      "evidence": [
+       [
+        "Times observed",
+        "154"
+       ],
+       [
+        "Agents",
+        "95"
+       ],
+       [
+        "Share produced in this state",
+        "1%"
+       ],
+       [
+        "Same share for other signals",
+        "0%"
+       ],
+       [
+        "Listeners that came",
+        "4%"
+       ],
+       [
+        "Same, beside a silent agent",
+        "3%"
+       ]
+      ],
+      "day": 0.5
+     },
+     {
+      "seed": 10033,
+      "kind": "reciprocal",
+      "title": "Potential reciprocal exchange at tile 5",
+      "p": 0.0001632051513373447,
+      "evidence": [
+       [
+        "Share of presses on this tile before",
+        "0%"
+       ],
+       [
+        "Share since",
+        "35%"
+       ],
+       [
+        "Your answers",
+        "8"
+       ],
+       [
+        "Presses since",
+        "52"
+       ]
+      ],
+      "day": 1.8333333333333333
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,9 +1,10 @@
 import { hypot } from '../hypot';
-import { LOG, MODE } from '../agents/population';
+import { LOG, MODE, type Population } from '../agents/population';
 import { signalPosition, TILES } from '../communication/signals';
 import { FRUIT_LOOK } from '../environment/fruit';
 import { G, NG, NI } from '../evolution/genome';
-import { extinguish, markEligible, reinforce } from '../learning/plasticity';
+import { extinguish, markEligible, reinforce, reinforceCells } from '../learning/plasticity';
+import { evokePlaces, headForPlace } from '../memory/spatial';
 import { readNovelty, readValue } from '../neural/mushroomBody';
 import type { World } from '../world';
 import { encodeColour, encodeEdges, F, NF } from './features';
@@ -34,6 +35,7 @@ const credit = new Float32Array(MAX);
 const nearby = new Int32Array(12);
 const probe = new Float32Array(3);
 const features = new Float32Array(NF);
+const besideCells = new Uint8Array(256);
 /** Half of the visual field: 137 degrees each side, leaving a blind sector behind. */
 const FIELD_COS = Math.cos(2.4);
 const MIN_ANGLE = 0.035;
@@ -130,6 +132,31 @@ function describe(w: World, i: number, c: number): void {
   for (let q = 0; q < NF; q++) if (features[q] > 0.01) features[q] *= 1 + 0.15 * w.rng.sym();
 }
 
+/** The most conspicuous thing in view, other than an agent, within reach of a point. */
+function beside(x: number, z: number): number {
+  let best = -1;
+  for (let c = 0; c < n; c++)
+    if (
+      kind[c] !== LOOK.AGENT &&
+      hypot(px[c] - x, pz[c] - z) < 2.4 &&
+      (best < 0 || salience[c] > salience[best])
+    )
+      best = c;
+  return best;
+}
+
+/** Of the agents seen feeding, how far those at a point outnumber those elsewhere: 1 for all, 0 for half, -1 for none. */
+function majority(p: Population, x: number, z: number): number {
+  let here = 0;
+  let all = 0;
+  for (let c = 0; c < n; c++) {
+    if (kind[c] !== LOOK.AGENT || p.mode[ref[c]] !== MODE.FEED || p.reward[ref[c]] <= 0) continue;
+    all++;
+    if (hypot(px[c] - x, pz[c] - z) < 2.4) here++;
+  }
+  return all ? (2 * here) / all - 1 : 1;
+}
+
 /**
  * One gaze shift: choose something in view, recognise it, update what is known about it and decide whether it is
  * worth steering toward or away from.
@@ -219,6 +246,7 @@ export function attend(w: World, i: number): void {
   p.fixValue[i] = value;
   p.fixNovelty[i] = novelty;
   const dist = hypot(px[c] - x, pz[c] - z);
+  if (cfg.placeCues) evokePlaces(p, i, time - p.lastLook[i]);
   markEligible(p, i, time - p.lastLook[i], credit[c]);
   p.lastLook[i] = time;
 
@@ -234,9 +262,16 @@ export function attend(w: World, i: number): void {
       p.mode[ref[c]] === MODE.FEED &&
       p.reward[ref[c]] > 0
     ) {
-      const seen = p.genes[g + G.socialLearning] * 0.8;
+      const seen = p.genes[g + G.socialLearning] * 0.8 * (cfg.conformist ? majority(p, px[c], pz[c]) : 1);
       // One look stands for the moment watched, so it counts for more than a single reward step.
-      p.dopamine[i] = reinforce(p, i, seen, rate * 8);
+      if (cfg.jointAttention) {
+        const b = beside(px[c], pz[c]);
+        if (b >= 0) {
+          describe(w, i, b);
+          w.kenyon.encode(features, besideCells, 0);
+          p.dopamine[i] = reinforceCells(p, i, besideCells, seen, rate * 8 * credit[b], cfg.sharedError);
+        }
+      } else p.dopamine[i] = reinforce(p, i, seen, rate * 8, cfg.sharedError);
       p.lastObserved[i] = time;
       p.observed[i]++;
       if (p.observed[i] === 1) p.note(i, time, LOG.OBSERVED, p.id[ref[c]]);
@@ -259,6 +294,7 @@ export function attend(w: World, i: number): void {
       w.emit({ type: 'respond', id: p.id[i], source: p.vibFrom[i], signal: 2 + ref[c], x, z });
     }
   }
+  if (cfg.placeCues) headForPlace(p, i, 0.15 + 0.95 * hunger);
 }
 
 /** Feature vector and cells for a stimulus seen at close range, without touching any agent. Used by probes. */

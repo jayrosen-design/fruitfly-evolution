@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Block, Choice, count, download, Slider, Toggle } from '../components/ui';
+import { roomFor } from '../simulation/config';
 import { FRUIT_KINDS, type FruitKind } from '../simulation/environment/fruit';
 import type { Command, Disturbance } from '../simulation/world';
 import {
@@ -100,6 +101,7 @@ function NewTerrarium() {
   const [seed, setSeed] = useState(() => 1 + Math.floor(Math.random() * 99_999));
   const [founders, setFounders] = useState(160);
   const [cap, setCap] = useState(600);
+  const room = roomFor(founders);
   return (
     <form
       className="form"
@@ -109,7 +111,7 @@ function NewTerrarium() {
           seed,
           founders,
           maxAgents: cap,
-          foodPerDay: Math.round((founders / 160) * 190),
+          ...room,
         });
         notify('A new terrarium has been stocked.');
       }}
@@ -151,8 +153,8 @@ function NewTerrarium() {
         onChange={(v) => setCap(Math.max(v, founders))}
       />
       <p className="note">
-        The same seed always gives the same world. Food is scaled to the number of founders. More than 1,000
-        agents needs a fast computer.
+        The same seed always gives the same world. Floor and food grow with the number of founders: this one
+        will be {room.width} by {room.depth} cm. More than 1,000 agents needs a fast computer.
       </p>
       <button className="primary" type="submit">
         Create terrarium

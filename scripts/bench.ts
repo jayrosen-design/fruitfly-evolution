@@ -1,5 +1,5 @@
 import { availableParallelism, cpus } from 'node:os';
-import { DEFAULT_CONFIG } from '../src/simulation/config';
+import { DEFAULT_CONFIG, roomFor } from '../src/simulation/config';
 import { World } from '../src/simulation/world';
 
 /**
@@ -12,14 +12,11 @@ console.log(
 );
 console.log('agents  floor cm   ms per step (median, worst 5%)   times real time   agent-steps/s');
 (sizes.length ? sizes : [160, 500, 1000, 2000, 5000, 10_000]).forEach((founders) => {
-  const k = Math.sqrt(founders / DEFAULT_CONFIG.founders);
   const w = new World({
     ...DEFAULT_CONFIG,
     founders,
     maxAgents: founders,
-    width: Math.round(DEFAULT_CONFIG.width * k),
-    depth: Math.round(DEFAULT_CONFIG.depth * k),
-    foodPerDay: (DEFAULT_CONFIG.foodPerDay * founders) / DEFAULT_CONFIG.founders,
+    ...roomFor(founders),
     reproduction: false,
     mortality: false,
   });

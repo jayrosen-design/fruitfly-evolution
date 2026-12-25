@@ -326,7 +326,9 @@ export class Things {
     });
     if (cfg.platform) this.platform();
 
-    const g = new THREE.PlaneGeometry(cfg.width, cfg.depth, 80, 52).rotateX(-Math.PI / 2);
+    const g = new THREE.PlaneGeometry(cfg.width, cfg.depth, cfg.width * 2, cfg.depth * 2).rotateX(
+      -Math.PI / 2,
+    );
     const p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) p.setY(i, terrain.height(p.getX(i), p.getZ(i)) + 0.12);
     this.overlay = new THREE.Mesh(
@@ -362,7 +364,7 @@ export class Things {
     this.group.add(this.overlay);
 
     const drops: number[] = [];
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 420 * Math.min(4, (cfg.width * cfg.depth) / 1040); i++) {
       const [x, y, z] = [
         (Math.random() - 0.5) * cfg.width,
         Math.random() * cfg.height,

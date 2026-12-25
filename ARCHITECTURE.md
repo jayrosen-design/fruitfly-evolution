@@ -24,7 +24,7 @@ Time advances in fixed steps of 0.1 simulated seconds at every playback speed. L
 
 1. Once a second: weather, fruit, hatching.
 2. Chemicals spread on a coarse grid.
-3. The spatial hash is rebuilt, so that neighbours are found without comparing every pair.
+3. The spatial hash is rebuilt, so that neighbours are found without comparing every pair. An agent notices at most a dozen others, and they are the nearest ones.
 4. Each agent senses, chooses what to attend to, moves and feeds. Once a second, on staggered steps, it also ages, consolidates memory and may signal.
 
 Agents are columns of typed arrays (`Population`), not objects. This keeps the inner loop free of allocation and makes a save a copy of memory.
@@ -53,6 +53,8 @@ Different browsers may round `Math.sin` and similar functions differently, so a 
 
 The rule for memory comes from Fruit Fly Lingo, with eligibility over time added. No gradient descent and no pretrained network is used.
 
+Five variants of the brain are settings in [`config.ts`](src/simulation/config.ts), all off by default. `sharedError`, `jointAttention` and `conformist` change how agents learn from each other. `attentiveSignals` lets signals depend on what was looked at, and `placeCues` lets a light bring a place to mind. Turn one on with `--set` on the command line. Their memory is allocated when a world is created, so a running world cannot switch the last two on. [EXPERIMENTS.md](EXPERIMENTS.md) says what each achieved.
+
 ## Measuring communication live
 
 While you show a light, the worker runs an exact copy of the world in lockstep without it. Approach is counted in both, and the dictionary reports the difference. [EXPERIMENTS.md](EXPERIMENTS.md) lists the criteria for each status.
@@ -71,14 +73,14 @@ Engine only, one thread of an Intel Xeon, Node 22, floor and fruit scaled with t
 
 | Agents | Milliseconds a step | Times real time |
 |---|---|---|
-| 160 | 0.60 | 169 |
-| 500 | 1.93 | 54 |
-| 1,000 | 4.56 | 22 |
-| 2,000 | 10.45 | 9.5 |
-| 5,000 | 35.3 | 2.8 |
-| 10,000 | 96.9 | 1.0 |
+| 160 | 0.65 | 154 |
+| 500 | 2.15 | 48 |
+| 1,000 | 4.97 | 20 |
+| 2,000 | 11.6 | 8.6 |
+| 5,000 | 39.1 | 2.5 |
+| 10,000 | 109 | 0.9 |
 
-**These are engine figures.** Frames per second on a real graphics card have not been measured: development used software rendering at 1 to 20 frames a second. No phone has been used either, only an emulated one. The app starts with 160 agents and leaves room for 600. *New terrarium* offers up to 2,000 founders and room for 10,000, but its floor stays 40 by 26 cm. Agents then crowd, each has more neighbours, and steps take about twice as long: 5.3 ms for 500 agents, 10.8 for 1,000 and 22.6 for 2,000.
+**These are engine figures.** Frames per second on a real graphics card have not been measured: development used software rendering at 1 to 20 frames a second. No phone has been used either, only an emulated one. The app starts with 160 agents and leaves room for 600. *New terrarium* offers up to 2,000 founders and room for 10,000. Floor and food grow with the number of founders, from 40 by 26 cm for up to 160 to 142 by 92 cm for 2,000, so a large population is no more crowded than a small one. The floor does not grow afterwards, when the population does.
 
 ## Storage and offline use
 

@@ -47,17 +47,25 @@ const bench = (seed: number, { source, cfg = {} }: RunOptions) => {
 };
 
 /** Which of two signals plays the trained role alternates with the seed. */
-const roles = (seed: number): [SignalSpec, SignalSpec] =>
+export const roles = (seed: number): [SignalSpec, SignalSpec] =>
   seed % 2 ? [BLUE_TRIANGLE, RED_SQUARE] : [RED_SQUARE, BLUE_TRIANGLE];
 
-/** Share of agents whose first visit is to `x`, minus the share whose first visit is to `y`, when both are shown. */
-function preference(lab: Lab, x: SignalSpec, y: SignalSpec, { spots = 3, seconds = 30 } = {}): number {
+/**
+ * Share of agents whose first visit is to `x`, minus the share whose first visit is to `y`, when both are shown, at
+ * new places unless `at` names them.
+ */
+export function preference(
+  lab: Lab,
+  x: SignalSpec,
+  y: SignalSpec,
+  { spots = 3, seconds = 30, at: fixed }: { spots?: number; seconds?: number; at?: [Point, Point] } = {},
+): number {
   const original = lab.world;
   let sum = 0;
   for (let s = 0; s < spots; s++) {
     lab.world = cloneWorld(original);
-    const at = lab.spot();
-    const other = lab.spot([at], 9);
+    const at = fixed?.[0] ?? lab.spot();
+    const other = fixed?.[1] ?? lab.spot([at], 9);
     lab.show(x, at, seconds);
     lab.show(y, other, seconds);
     const p = lab.world.pop;
@@ -80,7 +88,7 @@ function preference(lab: Lab, x: SignalSpec, y: SignalSpec, { spots = 3, seconds
 }
 
 /** One trial watched through glass. Nobody on the observers' side is fed. */
-function demonstrate(lab: Lab, stations: { spec: SignalSpec; at: Point; food: boolean }[]): void {
+export function demonstrate(lab: Lab, stations: { spec: SignalSpec; at: Point; food: boolean }[]): void {
   lab.clear();
   lab.deprive();
   stations.forEach((s) => {
@@ -93,16 +101,15 @@ function demonstrate(lab: Lab, stations: { spec: SignalSpec; at: Point; food: bo
 }
 
 /** Small chamber for observation, so that observers stay within sight of the demonstrators. */
-const CHAMBER = { ...LAB_CONFIG, width: 14, depth: 12 };
-const everyone = (w: World, tag?: number) =>
+const CHAMBER = { width: 14, depth: 12 };
+export const everyone = (w: World, tag?: number) =>
   [...w.pop.rows.slice(0, w.pop.count)].filter((i) => tag === undefined || w.pop.tag[i] === tag);
 
 /** Demonstrators (tag 1) on the left of a glass wall and `n` naive observers (tag 2) on the right. */
-function glassHouse(lab: Lab, n: number): void {
-  const { socialLearning } = lab.world.cfg;
+export function glassHouse(lab: Lab, n: number): void {
   const w = transplant(lab.world, everyone(lab.world), {
+    ...lab.world.cfg,
     ...CHAMBER,
-    socialLearning,
     seed: lab.rng.int(1e9),
   });
   const p = w.pop;
@@ -116,12 +123,14 @@ function glassHouse(lab: Lab, n: number): void {
   lab.world = w;
 }
 
-/** Move the observers, alone, to a standard arena. */
-function release(lab: Lab): void {
-  const { socialLearning } = lab.world.cfg;
-  lab.world = transplant(lab.world, everyone(lab.world, 2), {
-    ...LAB_CONFIG,
-    socialLearning,
+/** Move the observers, or the given agents, alone to a standard arena. */
+export function release(lab: Lab, rows = everyone(lab.world, 2)): void {
+  const { width, depth, barrier } = LAB_CONFIG;
+  lab.world = transplant(lab.world, rows, {
+    ...lab.world.cfg,
+    width,
+    depth,
+    barrier,
     seed: lab.rng.int(1e9),
   });
   lab.deprive();
@@ -484,7 +493,7 @@ export const EXPERIMENTS: Experiment[] = [
     unit: 'visits to the distant place caused by the signal',
     minEffect: 0.05,
     cautions: [
-      'These agents have no mechanism that links a signal to a place other than its own, so a negative result is expected.',
+      'Unless `placeCues` is switched on, these agents have no mechanism that links a signal to a place other than its own, so a negative result is expected.',
     ],
     run: (seed, options = {}) => {
       const here: Point = [-9, 0];

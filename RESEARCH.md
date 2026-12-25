@@ -44,11 +44,13 @@ Honest signalling should not be expected by default: among unrelated robots sele
 
 ## The question of the project
 
-**Can shared signals emerge?** So far agents learn signals from the human and from each other's meals within one generation. They have not kept one across generations or used one about anything out of sight.
+**Can shared signals emerge?** So far agents learn signals from the human and from each other's meals within one generation. They have not kept one across generations. With a changed brain they learn which place a light stands for, but only from their own meals, not from each other.
+
+**Why does nothing last?** Watching teaches these agents how good a light is and not how many chose it. A mixed demonstration therefore teaches that both lights are good, and the preference is gone after one handover. More demonstrations, stronger learning and overlapping generations did not change that ([EXPERIMENTS.md](EXPERIMENTS.md#why-a-preference-does-not-survive)). An arbitrary tradition probably needs learners that amplify what the majority does. Danchin 2018 reported such a bias in flies, and the evidence is disputed.
 
 **How complex must the brain be?** In one sweep, eight memory cells were enough to learn that lights are good. Telling two lights apart passed its criterion from 32.
 
-**Can the human become something the agents recognise?** Agents respond to signals and to a tile that pays. They have no representation of a sender. **Whether they could tell two people apart has not been tested.** With the present senses they could only do so if the two used different signals, places or timing.
+**Can the human become something the agents recognise?** Agents respond to signals and to a tile that pays. They prefer the light of a person who always brings food over that of one who seldom does, and a rhythm works as well as a colour. They do not tell people apart by place or time of day, and what happens to one light of a person changes nothing about that person's other light. They know signals and have no representation of a sender.
 
 ## A possible paper
 
@@ -59,5 +61,4 @@ What exists is a deterministic platform with twelve pre-specified tests, eight s
 - registration of the designs before new seeds are run, and more worlds per test, chosen by a power analysis
 - a second implementation, or a sweep over the parameters, to show which results depend on tuning
 - ablations of the parts that are built in, above all reinforcement by watching
-- a measured false alarm rate for the discovery journal
-- an answer to why transmission fails, for example by varying how much one observed meal teaches
+- a mechanism for transmission that was not chosen because it works, and a test of it on new seeds

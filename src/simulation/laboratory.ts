@@ -30,9 +30,11 @@ export class Laboratory {
     this.society = new Society(world);
     this.discoveries = new DiscoveryEngine(world, this.rosetta, this.society, onDiscovery);
     if (notes) {
-      this.rosetta.data = notes.rosetta;
+      // An older save does not say who ate in the light, so everybody in it may have.
+      const everybody = [...world.pop.rows.slice(0, world.pop.count)].map((i) => world.pop.id[i]);
+      this.rosetta.data = { ...notes.rosetta, fedInLight: notes.rosetta.fedInLight ?? everybody };
       this.society.restore(notes.society);
-      this.discoveries.data = notes.discoveries;
+      this.discoveries.data = { ...this.discoveries.data, ...notes.discoveries };
       this.lesson = notes.lesson && Lesson.resume(notes.lesson);
     }
     world.on((e) => {

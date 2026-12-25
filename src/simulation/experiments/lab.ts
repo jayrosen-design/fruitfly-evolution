@@ -11,15 +11,34 @@ export type Point = [number, number];
 export const REACH = 2.4;
 export const START = 4.5;
 
+/** The settings that belong to the agents and not to the place they live in. */
+const brainOf = ({
+  kcCount,
+  kcActive,
+  hidden,
+  sharedError,
+  jointAttention,
+  conformist,
+  attentiveSignals,
+  placeCues,
+}: SimConfig) => ({
+  kcCount,
+  kcActive,
+  hidden,
+  sharedError,
+  jointAttention,
+  conformist,
+  attentiveSignals,
+  placeCues,
+});
+
 /** Move agents, with everything they have learned, into a new world. */
 export function transplant(from: World, rows: number[], cfg: SimConfig): World {
-  const { kcCount, kcActive, hidden, seed, brainSeed } = from.cfg;
+  const { seed, brainSeed } = from.cfg;
   const w = new World(
     {
       ...cfg,
-      kcCount,
-      kcActive,
-      hidden,
+      ...brainOf(from.cfg),
       brainSeed: brainSeed ?? seed,
       maxAgents: Math.max(cfg.maxAgents, rows.length),
     },
@@ -109,6 +128,23 @@ export class Lab {
   deprive(energy = 0.45): void {
     const p = this.world.pop;
     for (let n = 0; n < p.count; n++) p.energy[p.rows[n]] = energy;
+  }
+
+  /**
+   * Put every agent near the middle line, at the same distance from both ends. Agents rest where they last ate, so a
+   * test between two known places would otherwise begin with many of them already at one.
+   */
+  midway(): void {
+    const { pop: p, terrain, hash } = this.world;
+    for (let n = 0; n < p.count; n++) {
+      const i = p.rows[n];
+      p.x[i] = this.rng.range(-2, 2);
+      p.z[i] = this.rng.range(-8, 8);
+      p.y[i] = terrain.height(p.x[i], p.z[i]);
+      p.mode[i] = MODE.WALK;
+      p.goalU[i] = 0;
+    }
+    hash.rebuild(p);
   }
 
   /** Fraction of eligible agents that reach `at` within `seconds`. `tag` restricts who is counted. */

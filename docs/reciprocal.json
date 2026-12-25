@@ -1,0 +1,281 @@
+{
+ "seeds": [
+  12001,
+  12028
+ ],
+ "reports": [
+  {
+   "id": "reciprocal",
+   "seeds": [
+    12001,
+    12002,
+    12003,
+    12004,
+    12005,
+    12006,
+    12007,
+    12008,
+    12009,
+    12010,
+    12011,
+    12012,
+    12013,
+    12014,
+    12015,
+    12016,
+    12017,
+    12018,
+    12019,
+    12020,
+    12021,
+    12022,
+    12023,
+    12024,
+    12025,
+    12026,
+    12027,
+    12028
+   ],
+   "replicates": [
+    {
+     "a": 31.750000000000004,
+     "b": 21.999999999999996,
+     "notes": {
+      "share of presses on the target": 0.616504854368932,
+      "answers": 34
+     }
+    },
+    {
+     "a": 64.25,
+     "b": 73.5,
+     "notes": {
+      "share of presses on the target": 0.47947761194029853,
+      "answers": 66
+     }
+    },
+    {
+     "a": 81,
+     "b": 33,
+     "notes": {
+      "share of presses on the target": 0.4946564885496183,
+      "answers": 90
+     }
+    },
+    {
+     "a": 237.24999999999997,
+     "b": 129.25,
+     "notes": {
+      "share of presses on the target": 0.8173987941429802,
+      "answers": 110
+     }
+    },
+    {
+     "a": 32,
+     "b": 13,
+     "notes": {
+      "share of presses on the target": 0.3575418994413408,
+      "answers": 49
+     }
+    },
+    {
+     "a": 65.75,
+     "b": 41.5,
+     "notes": {
+      "share of presses on the target": 0.46964285714285714,
+      "answers": 102
+     }
+    },
+    {
+     "a": 57.75,
+     "b": 9.75,
+     "notes": {
+      "share of presses on the target": 0.44680851063829785,
+      "answers": 84
+     }
+    },
+    {
+     "a": 34.24999999999999,
+     "b": 51,
+     "notes": {
+      "share of presses on the target": 0.5269230769230769,
+      "answers": 75
+     }
+    },
+    {
+     "a": 255.50000000000003,
+     "b": 173.74999999999997,
+     "notes": {
+      "share of presses on the target": 0.8235294117647058,
+      "answers": 127
+     }
+    },
+    {
+     "a": 55,
+     "b": 7.000000000000001,
+     "notes": {
+      "share of presses on the target": 0.36303630363036304,
+      "answers": 71
+     }
+    },
+    {
+     "a": 26.500000000000004,
+     "b": 14.5,
+     "notes": {
+      "share of presses on the target": 0.424,
+      "answers": 43
+     }
+    },
+    {
+     "a": 55,
+     "b": 47.74999999999999,
+     "notes": {
+      "share of presses on the target": 0.3685092127303183,
+      "answers": 79
+     }
+    },
+    {
+     "a": 117.49999999999999,
+     "b": 122.25,
+     "notes": {
+      "share of presses on the target": 0.6676136363636364,
+      "answers": 101
+     }
+    },
+    {
+     "a": 359.5,
+     "b": 124,
+     "notes": {
+      "share of presses on the target": 0.8198403648802737,
+      "answers": 122
+     }
+    },
+    {
+     "a": 24.75,
+     "b": 6.25,
+     "notes": {
+      "share of presses on the target": 0.1542056074766355,
+      "answers": 57
+     }
+    },
+    {
+     "a": 93,
+     "b": 42.75,
+     "notes": {
+      "share of presses on the target": 0.4340723453908985,
+      "answers": 88
+     }
+    },
+    {
+     "a": 42.75,
+     "b": 27.25,
+     "notes": {
+      "share of presses on the target": 0.4081145584725537,
+      "answers": 55
+     }
+    },
+    {
+     "a": 46,
+     "b": 30,
+     "notes": {
+      "share of presses on the target": 0.36507936507936506,
+      "answers": 88
+     }
+    },
+    {
+     "a": 175.99999999999997,
+     "b": 224.75,
+     "notes": {
+      "share of presses on the target": 0.8554070473876063,
+      "answers": 114
+     }
+    },
+    {
+     "a": 14.000000000000002,
+     "b": 3,
+     "notes": {
+      "share of presses on the target": 0.14358974358974358,
+      "answers": 46
+     }
+    },
+    {
+     "a": 85.75,
+     "b": 17,
+     "notes": {
+      "share of presses on the target": 0.5745393634840871,
+      "answers": 81
+     }
+    },
+    {
+     "a": 48.75,
+     "b": 2.5,
+     "notes": {
+      "share of presses on the target": 0.2195945945945946,
+      "answers": 86
+     }
+    },
+    {
+     "a": 91.74999999999999,
+     "b": 26.749999999999996,
+     "notes": {
+      "share of presses on the target": 0.5816164817749604,
+      "answers": 80
+     }
+    },
+    {
+     "a": 143.75,
+     "b": 43.5,
+     "notes": {
+      "share of presses on the target": 0.9395424836601307,
+      "answers": 65
+     }
+    },
+    {
+     "a": 22.25,
+     "b": 5.25,
+     "notes": {
+      "share of presses on the target": 0.19305856832971802,
+      "answers": 57
+     }
+    },
+    {
+     "a": 13,
+     "b": 7.25,
+     "notes": {
+      "share of presses on the target": 0.36619718309859156,
+      "answers": 43
+     }
+    },
+    {
+     "a": 84.75,
+     "b": 23.75,
+     "notes": {
+      "share of presses on the target": 0.3988235294117647,
+      "answers": 90
+     }
+    },
+    {
+     "a": 63.50000000000001,
+     "b": 73,
+     "notes": {
+      "share of presses on the target": 0.5215605749486653,
+      "answers": 60
+     }
+    }
+   ],
+   "meanA": 86.53571428571429,
+   "meanB": 49.830357142857146,
+   "difference": 36.705357142857146,
+   "ci": [
+    19.678571428571427,
+    58.125
+   ],
+   "p": 0.0000999950002499875,
+   "effectSize": 0.6929337144260698,
+   "verdict": "supported",
+   "notes": {
+    "share of presses on the target": 0.4939601596148576,
+    "answers": 77.25
+   }
+  }
+ ]
+}

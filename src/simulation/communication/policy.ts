@@ -21,11 +21,28 @@ function readContext(w: World, i: number): void {
   context[7] = p.mode[i] !== MODE.FLY && w.terrain.tileAt(p.x[i], p.z[i]) >= 0 ? 1 : 0;
 }
 
+/** Memory cells of what was attended lately, and how strongly each still counts. */
+const cues = { n: 0, cell: new Uint8Array(256), level: new Float32Array(256) };
+
+function readCues(p: Population, i: number): void {
+  cues.n = 0;
+  for (let c = 0; c < p.K; c++) {
+    const e = p.trace[i * p.K + c];
+    if (e < 0.05) continue;
+    cues.cell[cues.n] = c;
+    // Scaled so that the cells of one thing seen close by weigh as much together as one circumstance.
+    cues.level[cues.n++] = e / Math.sqrt(p.k);
+  }
+}
+
 /** About once a second an agent may produce one signal. What it means, if anything, is not defined anywhere. */
 export function maybeSignal(w: World, i: number): void {
   const p = w.pop;
   const o = i * NC * NS;
   readContext(w, i);
+  if (w.cfg.attentiveSignals) readCues(p, i);
+  else cues.n = 0;
+  const q = i * p.K * NS;
   let total = 1;
   for (let s = 0; s < NS; s++) {
     if (s === PRESS && !context[7]) {
@@ -35,6 +52,7 @@ export function maybeSignal(w: World, i: number): void {
     let v = 0;
     for (let c = 0; c < NC; c++)
       if (context[c]) v += context[c] * (p.signalInnate[o + c * NS + s] + p.signalLearned[o + c * NS + s]);
+    for (let n = 0; n < cues.n; n++) v += cues.level[n] * p.cueLearned[q + cues.cell[n] * NS + s];
     // Pressing is available only on a tile, so it starts more likely there than free signals are anywhere.
     logit[s] = Math.exp(Math.min(6, s === PRESS ? v + 2 : v));
     total += logit[s];
@@ -46,6 +64,7 @@ export function maybeSignal(w: World, i: number): void {
     if (s === PRESS && !context[7]) continue;
     const d = (chosen === s ? 1 : 0) - logit[s] / total;
     for (let c = 0; c < NC; c++) if (context[c]) p.signalTrace[o + c * NS + s] += context[c] * d;
+    for (let n = 0; n < cues.n; n++) p.cueTrace[q + cues.cell[n] * NS + s] += cues.level[n] * d;
   }
   if (chosen < 0 || (chosen === PRESS && !context[7])) return;
   if (chosen !== PRESS && !w.cfg.communication) return;
@@ -110,6 +129,9 @@ export function reinforceSignals(
   const g = i * NG;
   const surprise = reward - p.rewardMean[i];
   const own = p.genes[g + G.operantRate] * surprise * dt;
+  const width = p.cueLearned.length / p.cap;
+  for (let k = i * width; k < (i + 1) * width; k++)
+    p.cueLearned[k] = Math.max(-3, Math.min(4, p.cueLearned[k] + own * p.cueTrace[k]));
   // Copying is conformist: a signal heard more than its fair share is strengthened and a rarer one is weakened.
   const copy = social ? p.genes[g + G.imitation] * reward * dt * 0.5 : 0;
   let total = 1e-6;

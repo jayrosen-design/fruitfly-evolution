@@ -166,7 +166,8 @@ export function JournalPanel() {
             have not.
           </Fact>
           <Fact label="Tradition">
-            Agents born after the last pairing value the signal, and the first population did not.
+            Agents born after the last pairing, which never ate while any light was on, value the signal. The
+            first population did not.
           </Fact>
           <Fact label="Divergence">
             Separated populations use signals in different proportions, tested by shuffling agents between
@@ -176,7 +177,8 @@ export function JournalPanel() {
             After reunion, a signal common on one side spreads among agents of the other.
           </Fact>
           <Fact label="Reciprocal exchange">
-            Agents press the tile you answer more often than before you began to answer.
+            More of the presses of each agent go to the tile you answer than before you began, and agents
+            standing on it press more often.
           </Fact>
           <Fact label="New combination">
             A signal never paired with food draws more approach than either trained signal it combines.

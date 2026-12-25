@@ -122,6 +122,15 @@ export class Habitat {
   ) {
     const { cfg } = terrain;
     const { width: w, depth: d, height: h } = cfg;
+    // As much ground cover on every square centimetre as on the standard floor, up to a limit for the graphics card.
+    const spread = (n: number) => Math.round(n * Math.min(4, (w * d) / 1040));
+    const [mossCount, grassCount, litterCount, pebbleCount, twigCount] = [
+      detail.moss,
+      detail.grass,
+      70,
+      260,
+      26,
+    ].map(spread);
     const rng = new Rng(cfg.seed ^ 0x9a7d);
     const damp = noiseField(64, 5, 3, cfg.seed & 0xffff);
     const wet = (x: number, z: number) =>
@@ -234,9 +243,9 @@ export class Habitat {
     const pile = scatter(
       new THREE.ConeGeometry(0.5, 1, 4, 1, true).translate(0, 0.5, 0),
       pileMaterial,
-      detail.moss,
+      mossCount,
     );
-    for (let i = 0; i < detail.moss; i++) {
+    for (let i = 0; i < mossCount; i++) {
       let x = 0;
       let z = 0;
       for (let t = 0; t < 12; t++) {
@@ -264,8 +273,8 @@ export class Habitat {
     // Grass, thickest toward the back and sides so the middle stays open.
     const grassMaterial = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.75 });
     sway(grassMaterial, this.clock, 0.05);
-    const grass = scatter(blade(), grassMaterial, detail.grass, true);
-    for (let i = 0; i < detail.grass; i++) {
+    const grass = scatter(blade(), grassMaterial, grassCount, true);
+    for (let i = 0; i < grassCount; i++) {
       let x = 0;
       let z = 0;
       for (let t = 0; t < 20; t++) {
@@ -358,8 +367,8 @@ export class Habitat {
       side: THREE.DoubleSide,
       roughness: 0.85,
     });
-    const litter = scatter(broadLeaf().rotateX(1.25), litterMaterial, 70, true);
-    for (let i = 0; i < 70; i++) {
+    const litter = scatter(broadLeaf().rotateX(1.25), litterMaterial, litterCount, true);
+    for (let i = 0; i < litterCount; i++) {
       const x = rng.range(-w / 2 + 1, w / 2 - 1);
       const z = rng.range(-d / 2 + 1, d / 2 - 1);
       const size = free(x, z, 1.6) ? rng.range(0.9, 2.4) : 0;
@@ -378,16 +387,21 @@ export class Habitat {
       );
       tint(litter, i, rng.range(0.05, 0.12), rng.range(0.2, 0.5), rng.range(0.4, 0.8));
     }
-    const pebbles = scatter(lump(5, 7, 0.18), rock, 260, true);
-    for (let i = 0; i < 260; i++) {
+    const pebbles = scatter(lump(5, 7, 0.18), rock, pebbleCount, true);
+    for (let i = 0; i < pebbleCount; i++) {
       const x = rng.range(-w / 2 + 0.4, w / 2 - 0.4);
       const z = rng.range(-d / 2 + 0.4, d / 2 - 0.4);
       const r = free(x, z, 0.4) ? 0.07 + 0.32 * rng.next() ** 3 : 0;
       put(pebbles, i, x, ground(x, z), z, rng.next() * 6.28, r, r * 0.7, r * rng.range(0.7, 1.1));
       tint(pebbles, i, rng.range(0.06, 0.12), rng.range(0.04, 0.2), rng.range(0.5, 1));
     }
-    const twigs = scatter(new THREE.CylinderGeometry(0.05, 0.08, 1, 6).rotateZ(Math.PI / 2), wood, 26, true);
-    for (let i = 0; i < 26; i++) {
+    const twigs = scatter(
+      new THREE.CylinderGeometry(0.05, 0.08, 1, 6).rotateZ(Math.PI / 2),
+      wood,
+      twigCount,
+      true,
+    );
+    for (let i = 0; i < twigCount; i++) {
       const x = rng.range(-w / 2 + 3, w / 2 - 3);
       const z = rng.range(-d / 2 + 2, d / 2 - 2);
       const n = free(x, z, 2.5) ? rng.range(1.5, 4.5) : 0;
@@ -592,7 +606,7 @@ export class Habitat {
     this.group.add(this.bar);
 
     const table = new THREE.Mesh(
-      new THREE.CircleGeometry(170, 64).rotateX(-Math.PI / 2),
+      new THREE.CircleGeometry(170 * Math.max(1, w / 40), 64).rotateX(-Math.PI / 2),
       new THREE.MeshStandardMaterial({ color: 0x0d0c0b, roughness: 0.42, metalness: 0.25 }),
     );
     table.position.y = y0 - 1.47;

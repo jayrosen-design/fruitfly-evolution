@@ -102,6 +102,8 @@ export interface Assessment {
   alternatives: string[];
 }
 
+/** Seconds for which a light that has gone out can still be credited with a meal. */
+const IN_MIND = 10;
 export const MIN_PROBES = 5;
 /** Showings before teaching, or of signals never taught, needed for a comparison. */
 export const MIN_REFERENCE = 3;
@@ -242,6 +244,11 @@ export interface RosettaData {
   tiles: TileEntry[];
   /** Share of living agents that value each human signal, sampled as time passes. */
   timeline: { day: number; share: Record<string, number> }[];
+  /**
+   * Agents that were ever fed while a light of the human's was on, or soon after. They may have learned from it.
+   * The dead are removed only while a light is on.
+   */
+  fedInLight: number[];
 }
 
 const addTo = (list: number[], v: number) => {
@@ -268,6 +275,7 @@ export class Rosetta {
     })),
     tiles: Array.from({ length: 9 }, (_, tile) => ({ tile, presses: 0, answered: 0, agents: [] })),
     timeline: [],
+    fedInLight: [],
   };
   private watches: Watch[] = [];
   /** The same world without the human's lights, stepped alongside while any light is on. */
@@ -275,6 +283,8 @@ export class Rosetta {
   private trials: Trial[] = [];
   private readonly rng = new Rng(977);
   private presses: { t: number; tile: number }[] = [];
+  /** Last time any light was on. */
+  private lit = -Infinity;
   /** Snapshot taken just before a command that shows a light. */
   private pending: World | null = null;
 
@@ -430,8 +440,20 @@ export class Rosetta {
       });
       if (!this.watches.length) this.shadow = null;
     }
+    this.exposure();
     if (w.tick % 10 === 0) this.second();
     if (w.tick % 150 === 0 && this.data.human.length) this.remember();
+  }
+
+  private exposure(): void {
+    const { w, data } = this;
+    const p = w.pop;
+    if (w.signals.length) this.lit = w.time;
+    if (w.time - this.lit > IN_MIND) return;
+    const before = new Set(data.fedInLight);
+    data.fedInLight = [...p.rows.slice(0, p.count)]
+      .filter((i) => p.reward[i] > 0 || before.has(p.id[i]))
+      .map((i) => p.id[i]);
   }
 
   private finish(q: Watch): void {

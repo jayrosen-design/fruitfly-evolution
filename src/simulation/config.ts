@@ -34,6 +34,16 @@ export interface SimConfig {
   learning: boolean;
   socialLearning: boolean;
   communication: boolean;
+  /** Everything seen before a reward shares one prediction error, so a cue that already predicts it blocks others. */
+  sharedError: boolean;
+  /** An agent watching another feed credits what lies beside the eater instead of whatever it looked at lately. */
+  jointAttention: boolean;
+  /** A meal watched where most others in view are feeding counts for more, and one where few are counts against. */
+  conformist: boolean;
+  /** What an agent signals can come to depend on what it attended to lately, and signals that bring nothing count too. */
+  attentiveSignals: boolean;
+  /** Things attended shortly before a meal become linked to its place, and seeing them again recalls that place. */
+  placeCues: boolean;
   /** Multiplier on every memory time constant. */
   memorySpan: number;
   barrier: BarrierKind;
@@ -66,11 +76,29 @@ export const DEFAULT_CONFIG: SimConfig = {
   learning: true,
   socialLearning: true,
   communication: true,
+  sharedError: false,
+  jointAttention: false,
+  conformist: false,
+  attentiveSignals: false,
+  placeCues: false,
   memorySpan: 1,
   barrier: 'none',
   landscape: true,
   platform: true,
 };
+
+/** Floor and food for a number of founders. Both grow in proportion, so that a larger population is not a denser one. */
+export function roomFor(founders: number): Pick<SimConfig, 'width' | 'depth' | 'foodPerDay'> {
+  const { width, depth, foodPerDay } = DEFAULT_CONFIG;
+  const share = founders / DEFAULT_CONFIG.founders;
+  const side = Math.sqrt(Math.max(1, share));
+  return {
+    // Even numbers, so that a barrier lies on a line of the chemical grid.
+    width: 2 * Math.round((width * side) / 2),
+    depth: 2 * Math.round((depth * side) / 2),
+    foodPerDay: Math.round(share * foodPerDay),
+  };
+}
 
 /** Laboratory arena: fixed population, no births or deaths, no background fruit, bare floor, and no
  * platform, whose coloured tiles would otherwise be background cues present at every reward. */

@@ -1,6 +1,6 @@
 {
   "name": "drosophila",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "An artificial life sandbox for studying collective behaviour and signalling in small learning agents",
@@ -15,6 +15,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "experiments": "tsx scripts/run-experiments.ts",
+    "chain": "tsx scripts/run-chain.ts",
+    "people": "tsx scripts/run-people.ts",
+    "brains": "tsx scripts/run-brains.ts",
+    "alarms": "tsx scripts/false-alarms.ts",
     "lesson": "tsx scripts/run-lesson.ts",
     "bench": "tsx scripts/bench.ts",
     "world": "tsx scripts/run-world.ts",

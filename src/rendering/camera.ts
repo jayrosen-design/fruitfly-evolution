@@ -38,7 +38,13 @@ export class Rig {
   private readonly look = new THREE.Vector3();
   private readonly q1 = new THREE.Quaternion();
 
-  constructor(private readonly bounds: { width: number; depth: number; height: number }) {}
+  /** Size of the floor against the standard one, which the distances below are made for. */
+  readonly size: number;
+
+  constructor(private readonly bounds: { width: number; depth: number; height: number }) {
+    this.size = Math.max(1, bounds.width / 40);
+    this.camera.far *= this.size;
+  }
 
   get aspect(): number {
     return this.camera.aspect;
@@ -105,7 +111,7 @@ export class Rig {
 
   zoom(factor: number): void {
     this.touched = true;
-    this.goal.distance = THREE.MathUtils.clamp(this.goal.distance * factor, 1.2, 150);
+    this.goal.distance = THREE.MathUtils.clamp(this.goal.distance * factor, 1.2, 150 * this.size);
   }
 
   pan(dx: number, dy: number): void {

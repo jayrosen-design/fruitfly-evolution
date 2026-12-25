@@ -15,24 +15,57 @@ export function markEligible(p: Population, i: number, elapsed: number, strength
   }
 }
 
+/** What everything eligible predicts together. */
+function prediction(p: Population, i: number): number {
+  let sum = 0;
+  for (let c = i * p.K; c < (i + 1) * p.K; c++)
+    if (p.trace[c] >= 0.02) sum += p.trace[c] * (p.wShort[c] + p.wLong[c]);
+  return sum / p.k;
+}
+
 /**
  * Three-factor rule: w += rate * eligibility * (reward - w), applied to each output synapse. It is the memory rule
  * of Fruit Fly Lingo with an eligibility trace added, so a cue seen a few seconds before the sugar is also credited.
  * Returns the mean prediction error, which is what the interface shows as dopamine.
+ *
+ * With `shared`, the error is that of Rescorla and Wagner instead: the reward minus the summed prediction of everything
+ * eligible, the same for every synapse.
  */
-export function reinforce(p: Population, i: number, reward: number, rate: number): number {
+export function reinforce(p: Population, i: number, reward: number, rate: number, shared: boolean): number {
   const o = i * p.K;
+  const common = shared ? reward - prediction(p, i) : 0;
   let error = 0;
   let mass = 0;
   for (let c = 0; c < p.K; c++) {
     const e = p.trace[o + c];
     if (e < 0.02) continue;
-    const d = reward - p.wShort[o + c] - p.wLong[o + c];
+    const d = shared ? common : reward - p.wShort[o + c] - p.wLong[o + c];
     error += d * e;
     mass += e;
     p.wShort[o + c] += Math.min(1, rate) * e * d;
   }
   return mass > 0 ? error / mass : reward;
+}
+
+/** The same rule for the cells of one stimulus only. */
+export function reinforceCells(
+  p: Population,
+  i: number,
+  cells: Uint8Array,
+  reward: number,
+  rate: number,
+  shared: boolean,
+): number {
+  const o = i * p.K;
+  const common = shared ? reward - prediction(p, i) : 0;
+  let error = 0;
+  for (let n = 0; n < p.k; n++) {
+    const c = o + cells[n];
+    const d = shared ? common : reward - p.wShort[c] - p.wLong[c];
+    error += d / p.k;
+    p.wShort[c] += Math.min(1, rate) * d;
+  }
+  return error;
 }
 
 /** Attending closely to something that does not pay erodes its value. */
