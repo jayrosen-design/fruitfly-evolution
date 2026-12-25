@@ -1,0 +1,225 @@
+{
+ "note": "Levels 2 and 5 with different numbers of Kenyon cells, 14 worlds each. Command: npm run experiments -- --from 6001 --seeds 14 --only association,discrimination --set kcCount=N",
+ "seeds": [
+  6001,
+  6014
+ ],
+ "rows": [
+  {
+   "cells": 8,
+   "active": 2,
+   "id": "association",
+   "meanA": 0.5033878925135394,
+   "meanB": 0.2123815766586436,
+   "difference": 0.291006315854896,
+   "ci": [
+    0.22178695739981608,
+    0.35759498921336375
+   ],
+   "p": 6.103515625e-05,
+   "effectSize": 2.133627191951341,
+   "verdict": "supported",
+   "notes": {
+    "untrained signal, paired group": 0.5034091523645121,
+    "meals each, paired": 8.248511904761903,
+    "meals each, control": 2.5029761904761902
+   }
+  },
+  {
+   "cells": 8,
+   "active": 2,
+   "id": "discrimination",
+   "meanA": 0.44773999987517127,
+   "meanB": 0.38074731966915937,
+   "difference": 0.06699268020601191,
+   "ci": [
+    0.0015417696913303644,
+    0.13541463761509717
+   ],
+   "p": 0.0416259765625,
+   "effectSize": 0.5048137033454178,
+   "verdict": "not supported",
+   "notes": {}
+  },
+  {
+   "cells": 16,
+   "active": 2,
+   "id": "association",
+   "meanA": 0.4886811045964758,
+   "meanB": 0.27886606423762134,
+   "difference": 0.20981504035885448,
+   "ci": [
+    0.09817468413274957,
+    0.3172475754552154
+   ],
+   "p": 0.00225830078125,
+   "effectSize": 0.9583973801637324,
+   "verdict": "supported",
+   "notes": {
+    "untrained signal, paired group": 0.4173178759472621,
+    "meals each, paired": 8.663690476190476,
+    "meals each, control": 3.4464285714285716
+   }
+  },
+  {
+   "cells": 16,
+   "active": 2,
+   "id": "discrimination",
+   "meanA": 0.511072198958237,
+   "meanB": 0.4207959786193406,
+   "difference": 0.09027622033889633,
+   "ci": [
+    0.016035337328994453,
+    0.16054739811063107
+   ],
+   "p": 0.018310546875,
+   "effectSize": 0.626784954140241,
+   "verdict": "not supported",
+   "notes": {}
+  },
+  {
+   "cells": 32,
+   "active": 2,
+   "id": "association",
+   "meanA": 0.5523497527426595,
+   "meanB": 0.29807188878134105,
+   "difference": 0.25427786396131846,
+   "ci": [
+    0.17197944031282766,
+    0.33336983874448817
+   ],
+   "p": 0.0001220703125,
+   "effectSize": 1.5692286021979351,
+   "verdict": "supported",
+   "notes": {
+    "untrained signal, paired group": 0.397271593470335,
+    "meals each, paired": 8.860119047619047,
+    "meals each, control": 3.4151785714285707
+   }
+  },
+  {
+   "cells": 32,
+   "active": 2,
+   "id": "discrimination",
+   "meanA": 0.5117926859458065,
+   "meanB": 0.39365807851687623,
+   "difference": 0.11813460742893032,
+   "ci": [
+    0.03753300649606619,
+    0.20741647507622418
+   ],
+   "p": 0.01104736328125,
+   "effectSize": 0.6828806437247147,
+   "verdict": "supported",
+   "notes": {}
+  },
+  {
+   "cells": 64,
+   "active": 4,
+   "id": "association",
+   "meanA": 0.5693719380676802,
+   "meanB": 0.3027856975982924,
+   "difference": 0.2665862404693878,
+   "ci": [
+    0.1845053259700818,
+    0.348770800954915
+   ],
+   "p": 6.103515625e-05,
+   "effectSize": 1.6434213222721854,
+   "verdict": "supported",
+   "notes": {
+    "untrained signal, paired group": 0.3136266372983002,
+    "meals each, paired": 8.549107142857142,
+    "meals each, control": 3.203869047619047
+   }
+  },
+  {
+   "cells": 64,
+   "active": 4,
+   "id": "discrimination",
+   "meanA": 0.5416114859907404,
+   "meanB": 0.3844108699710267,
+   "difference": 0.15720061601971363,
+   "ci": [
+    0.08985710805362959,
+    0.22925886005220172
+   ],
+   "p": 0.00042724609375,
+   "effectSize": 1.1248180634505318,
+   "verdict": "supported",
+   "notes": {}
+  },
+  {
+   "cells": 128,
+   "active": 8,
+   "id": "association",
+   "meanA": 0.5113326202810125,
+   "meanB": 0.3297920106322291,
+   "difference": 0.1815406096487832,
+   "ci": [
+    0.10361912431198614,
+    0.26598771702124663
+   ],
+   "p": 0.00042724609375,
+   "effectSize": 1.145545921290717,
+   "verdict": "supported",
+   "notes": {
+    "untrained signal, paired group": 0.34222900521819144,
+    "meals each, paired": 8.626488095238095,
+    "meals each, control": 4.120535714285714
+   }
+  },
+  {
+   "cells": 128,
+   "active": 8,
+   "id": "discrimination",
+   "meanA": 0.5643443421239451,
+   "meanB": 0.38328409345380215,
+   "difference": 0.18106024867014292,
+   "ci": [
+    0.1373473709944201,
+    0.22472972311668135
+   ],
+   "p": 6.103515625e-05,
+   "effectSize": 2.0928205273347333,
+   "verdict": "supported",
+   "notes": {}
+  },
+  {
+   "cells": 256,
+   "active": 15,
+   "id": "association",
+   "meanA": 0.5480300240939169,
+   "meanB": 0.34259643211801377,
+   "difference": 0.20543359197590316,
+   "ci": [
+    0.13915388755688907,
+    0.2707599915085362
+   ],
+   "p": 6.103515625e-05,
+   "effectSize": 1.5466978130284403,
+   "verdict": "supported",
+   "notes": {
+    "untrained signal, paired group": 0.37938286902974677,
+    "meals each, paired": 9.113095238095237,
+    "meals each, control": 3.6383928571428568
+   }
+  },
+  {
+   "cells": 256,
+   "active": 15,
+   "id": "discrimination",
+   "meanA": 0.5832444107037711,
+   "meanB": 0.3862416781440779,
+   "difference": 0.19700273255969317,
+   "ci": [
+    0.12621732826540852,
+    0.2720803838899323
+   ],
+   "p": 6.103515625e-05,
+   "effectSize": 1.356572690382102,
+   "verdict": "supported",
+   "notes": {}
+  }
+ ]
+}

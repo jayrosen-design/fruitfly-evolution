@@ -250,7 +250,7 @@ function Entry({ h, all }: { h: HumanEntry; all: HumanEntry[] }) {
         <Fact label="Rise since before pairing">
           {a.before === null || a.learnedP === null
             ? 'Not tested'
-            : `${((a.response - a.baseline - a.before) * 100).toFixed(0)} points, ${p3(a.learnedP)}`}
+            : `${((a.response - a.baseline - a.before) * 100).toFixed(1)} points, ${p3(a.learnedP)}`}
         </Fact>
         <Fact label="At new places">
           {a.elsewhere === null

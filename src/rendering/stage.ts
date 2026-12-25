@@ -657,7 +657,9 @@ export class Stage {
           shadows++,
           m.makeScale(small * 1.15, 1, small).setPosition(x, floor + 0.035, z),
         );
-      if (id === view.selected && rig.inside) continue;
+      const away = (x - cam.x) ** 2 + (y - cam.y) ** 2 + (z - cam.z) ** 2;
+      // Left out of the picture only: the agent whose eyes these are, and any that stands against the lens.
+      if (id === view.selected ? rig.inside : away < 2) continue;
       const value = a[o + FRAME.value];
       if (view.knowledge && value > 0.02) {
         c.setRGB(1, 0.66, 0.24).multiplyScalar(Math.min(1, value * 2.4) * 0.85);
@@ -668,7 +670,6 @@ export class Stage {
         this.halos.setColorAt(halos, c);
         this.halos.setMatrixAt(halos++, m.makeScale(1.5, 1, 1.5).setPosition(x, y + 0.05, z));
       }
-      const near = (x - cam.x) ** 2 + (y - cam.y) ** 2 + (z - cam.z) ** 2 < 170;
       flies.add(
         {
           x,
@@ -685,7 +686,7 @@ export class Stage {
           tint: a[o + FRAME.tint],
           bright: 0.75 + 0.3 * Math.min(1, a[o + FRAME.energy] * 1.4),
         },
-        near,
+        away < 170,
       );
     }
     flies.commit(this.clock);

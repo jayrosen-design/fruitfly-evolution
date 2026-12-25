@@ -638,6 +638,8 @@ export class Habitat {
     this.bar.visible = eye.y < this.bar.children[0].position.y;
     this.clock.value = time;
     this.fog.opacity += (0.04 + 0.2 * humid - this.fog.opacity) * 0.02;
+    // Droplets shine only as much as the light that falls on them.
+    this.fog.color.setScalar(0.2 + 0.8 * light);
     this.lamp.color.setRGB(1, 0.82, 0.58).multiplyScalar(0.25 + 2.6 * light);
     this.wall.visible = barrier !== 'none';
     const wall = this.wall.material as THREE.MeshPhysicalMaterial;
