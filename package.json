@@ -1,0 +1,42 @@
+{
+  "name": "drosophila",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An artificial life sandbox for studying collective behaviour and signalling in small learning agents",
+  "author": "jayrosen-design (https://github.com/jayrosen-design)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "experiments": "tsx scripts/run-experiments.ts",
+    "bench": "tsx scripts/bench.ts",
+    "world": "tsx scripts/run-world.ts",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
