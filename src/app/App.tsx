@@ -19,7 +19,7 @@ import { RosettaPanel } from '../features/Rosetta';
 import { TerrariumPanel } from '../features/Terrarium';
 import type { CameraMode, Inset } from '../rendering/camera';
 import { signalName } from '../simulation/communication/signals';
-import { FRUIT_KINDS } from '../simulation/environment/fruit';
+import { FRUIT_KINDS, type FruitKind } from '../simulation/environment/fruit';
 import { activeWorld, closeWorld, command, run, universes, useApp, view, type Section } from '../store/app';
 import { SPEEDS, type Speed } from '../workers/protocol';
 import { front, Viewport } from './Viewport';
@@ -41,6 +41,14 @@ const CAMERAS: [CameraMode, string][] = [
   ['civilization', 'Civilization'],
   ['cinematic', 'Cinematic'],
 ];
+const FOOD: Record<FruitKind, string> = {
+  banana: 'a banana',
+  strawberry: 'a strawberry',
+  orange: 'an orange',
+  apple: 'an apple',
+  grape: 'grapes',
+  drop: 'a drop of sugar',
+};
 const CAPTIONS: Partial<Record<CameraMode, string>> = {
   fly: 'About 4.5 degrees to a facet, as in the animal. Chemicals it can smell are shown as colour on the ground.',
   civilization: 'Brighter ground is where agents spend more time. Lines join agents that are often together.',
@@ -442,14 +450,24 @@ function GroundMenu({ x, z, at, close }: { x: number; z: number; at: [number, nu
   );
 }
 
+/** Width of the plate for one agent, as in the style sheet. */
+const NEURAL_WIDTH = 500;
+const neuralHeight = (phone: boolean) =>
+  phone ? Math.min(330, window.innerHeight * 0.4) : Math.min(440, window.innerHeight * 0.5);
+
 function Neural({ phone }: { phone: boolean }) {
   const { selected, compared, details, settings } = useApp();
   const d = details.get(selected);
   if (!selected) return null;
   const other = details.get(compared);
-  const h = phone ? Math.min(330, window.innerHeight * 0.4) : Math.min(440, window.innerHeight * 0.5);
+  const h = neuralHeight(phone);
   return (
-    <section className="neural" aria-label="Live controller activity" data-dock={settings.dock}>
+    <section
+      className="neural"
+      aria-label="Live controller activity"
+      data-dock={settings.dock}
+      data-pair={!!other?.alive && !phone}
+    >
       {d?.alive ? (
         <>
           <div>
@@ -581,16 +599,19 @@ const welcomed = () => {
 function Welcome() {
   const [open, setOpen] = useState(() => !welcomed());
   const section = useApp((s) => s.section);
-  if (!open || section) return null;
-  const done = (then?: () => void) => () => {
+  const close = useCallback(() => {
     try {
       localStorage.setItem(SEEN, '1');
     } catch {
       // Shown again next time.
     }
     setOpen(false);
-    then?.();
-  };
+  }, []);
+  // Whoever opens a section by another way has found their own way in.
+  useEffect(() => {
+    if (section) close();
+  }, [section, close]);
+  if (!open) return null;
   return (
     <section className="welcome" aria-label="Introduction">
       <h2>They do not know you are here.</h2>
@@ -600,10 +621,10 @@ function Welcome() {
         something.
       </p>
       <div className="row">
-        <button type="button" className="primary" onClick={done(() => view.section('rosetta'))}>
+        <button type="button" className="primary" onClick={() => view.section('rosetta')}>
           Teach them a light
         </button>
-        <button type="button" onClick={done()}>
+        <button type="button" onClick={close}>
           Just watch
         </button>
       </div>
@@ -627,6 +648,9 @@ export function App() {
   const open = !!s.section && !s.hidden;
   const rail = s.hidden ? 0 : short ? 56 : 84;
   const covered = open ? width : 0;
+  const neural = s.camera === 'neural' && !!s.selected;
+  // The full time bar is about 890 pixels wide. Menus take its place when a panel leaves less than that.
+  const roomy = useMedia(`(min-width: ${rail + covered + 910}px)`);
   const inset = useMemo((): Inset => {
     if (s.hidden) return { left: 0, right: 0, top: 0, bottom: 0 };
     if (phone)
@@ -634,16 +658,21 @@ export function App() {
         left: 0,
         right: 0,
         top: 70,
-        bottom: 62 + (open ? Math.min(height, window.innerHeight * 0.55) : 56),
+        bottom:
+          62 +
+          (open ? Math.min(height, window.innerHeight * 0.55) : 56) +
+          (neural && !open ? neuralHeight(true) + 100 : 0),
       };
     const side = rail + covered;
+    const plate = neural && !s.compared ? NEURAL_WIDTH + 20 : 0;
+    const [near, far] = [plate, side];
     return {
-      left: s.settings.dock === 'left' ? side : 0,
-      right: s.settings.dock === 'left' ? 0 : side,
+      left: s.settings.dock === 'left' ? far : near,
+      right: s.settings.dock === 'left' ? near : far,
       top: short ? 0 : 40,
-      bottom: short ? 0 : 60,
+      bottom: (short ? 0 : 60) + (neural && s.compared ? neuralHeight(false) + 90 : 0),
     };
-  }, [s.hidden, phone, open, height, rail, covered, s.settings.dock, short]);
+  }, [s.hidden, phone, open, height, rail, covered, s.settings.dock, short, neural, s.compared]);
   const halved = useMemo((): Inset => ({ left: 0, right: 0, top: inset.top, bottom: inset.bottom }), [inset]);
   const split = other && { [s.settings.dock === 'left' ? 'paddingLeft' : 'paddingRight']: rail + covered };
   const caption = CAPTIONS[s.camera];
@@ -681,17 +710,17 @@ export function App() {
         </button>
       ) : (
         <>
-          <Masthead phone={phone} />
+          <Masthead phone={phone || short} />
           {s.camera === 'neural' && <Neural phone={phone} />}
           <Panel phone={phone} size={phone ? height : width} setSize={phone ? setHeight : setWidth} />
-          <Transport phone={phone} />
+          <Transport phone={phone || short || !roomy} />
           <Rail phone={phone} />
           {caption && !phone && !open && <p className="caption">{caption}</p>}
           {s.tool.kind !== 'look' && (
             <p className="holding">
               {
                 {
-                  fruit: 'Tap the ground to place food',
+                  fruit: `Tap the ground to place ${s.tool.kind === 'fruit' ? FOOD[s.tool.fruit] : ''}`,
                   signal: 'Tap the ground to project your signal',
                   pair: 'Tap the ground to project your signal with food',
                   pulse: 'Tap the ground to send a vibration',

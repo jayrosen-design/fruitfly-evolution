@@ -112,6 +112,8 @@ export class Habitat {
   readonly clock = { value: 0 };
   private readonly fog: THREE.MeshBasicMaterial;
   private readonly lamp: THREE.MeshBasicMaterial;
+  /** The lamp bar, which hides itself from a camera that looks down past it. */
+  private readonly bar = new THREE.Group();
   private readonly wall: THREE.Mesh;
 
   constructor(
@@ -561,11 +563,19 @@ export class Habitat {
     });
     const metal = new THREE.MeshStandardMaterial({ color: 0x2b2722, roughness: 0.36, metalness: 0.85 });
     const brass = new THREE.MeshStandardMaterial({ color: 0xa27a42, roughness: 0.32, metalness: 0.95 });
-    const box = (sx: number, sy: number, sz: number, x: number, y: number, z: number, m: THREE.Material) => {
+    const box = (
+      sx: number,
+      sy: number,
+      sz: number,
+      x: number,
+      y: number,
+      z: number,
+      m: THREE.Material,
+      to = this.group,
+    ) => {
       const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m);
       b.position.set(x, y, z);
-      this.group.add(b);
-      return b;
+      to.add(b);
     };
     [-1, 1].forEach((a) => {
       [-1, 1].forEach((b) => box(0.16, tall, 0.16, (a * w) / 2, y0 + tall / 2, (b * d) / 2, edge));
@@ -575,10 +585,11 @@ export class Habitat {
     box(w + 1.6, 1.5, d + 1.6, 0, y0 - 0.72, 0, metal);
     box(w + 1.7, 0.12, d + 1.7, 0, y0 + 0.08, 0, brass);
     // Lamp bar over the middle, the visible source of the warm light.
-    box(w * 0.62, 0.5, 1.5, 0, h + 1.7, -1, metal);
+    box(w * 0.62, 0.5, 1.5, 0, h + 1.7, -1, metal, this.bar);
     const lamp = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
-    box(w * 0.58, 0.06, 1.1, 0, h + 1.42, -1, lamp);
-    [-1, 1].forEach((a) => box(0.14, 1.6, 0.14, a * w * 0.27, h + 0.9, -1, metal));
+    box(w * 0.58, 0.06, 1.1, 0, h + 1.42, -1, lamp, this.bar);
+    [-1, 1].forEach((a) => box(0.14, 1.6, 0.14, a * w * 0.27, h + 0.9, -1, metal, this.bar));
+    this.group.add(this.bar);
 
     const table = new THREE.Mesh(
       new THREE.CircleGeometry(170, 64).rotateX(-Math.PI / 2),
@@ -602,15 +613,36 @@ export class Habitat {
     wall.position.y = h * 0.45 - 1.5;
     wall.visible = false;
     wall.renderOrder = 7;
+    // A frame, or clear glass could not be seen at all.
+    const [wide, high] = [d, h * 0.9 + 3];
+    [
+      [wide, 0.12, 0, high / 2],
+      [0.12, high, -wide / 2, 0],
+      [0.12, high, wide / 2, 0],
+    ].forEach(([sx, sy, x, y]) => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, 0.12), brass);
+      bar.position.set(x, y, 0);
+      wall.add(bar);
+    });
     this.group.add(wall);
     return { fog, lamp, wall };
   }
 
-  update(time: number, light: number, humid: number, barrier: 'none' | 'opaque' | 'glass'): void {
+  update(
+    time: number,
+    light: number,
+    humid: number,
+    barrier: 'none' | 'opaque' | 'glass',
+    eye: THREE.Vector3,
+  ): void {
+    this.bar.visible = eye.y < this.bar.children[0].position.y;
     this.clock.value = time;
-    this.fog.opacity += (0.04 + 0.4 * humid - this.fog.opacity) * 0.02;
+    this.fog.opacity += (0.04 + 0.2 * humid - this.fog.opacity) * 0.02;
     this.lamp.color.setRGB(1, 0.82, 0.58).multiplyScalar(0.25 + 2.6 * light);
     this.wall.visible = barrier !== 'none';
-    (this.wall.material as THREE.MeshPhysicalMaterial).opacity = barrier === 'glass' ? 0.12 : 0.94;
+    const wall = this.wall.material as THREE.MeshPhysicalMaterial;
+    wall.opacity = barrier === 'glass' ? 0.12 : 0.94;
+    // Glass that filled the depth buffer would hide whatever is drawn after it.
+    wall.depthWrite = barrier === 'opaque';
   }
 }

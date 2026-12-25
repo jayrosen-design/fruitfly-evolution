@@ -119,7 +119,7 @@ export function CivilizationPanel() {
         />
         <p className="note">
           {topic.separatedFor > 0
-            ? `Separated for ${(topic.separatedFor / 240).toFixed(1)} days. Through glass they can see each other but cannot meet, mate or feel each other's pulses.`
+            ? `Separated for ${(topic.separatedFor / 240).toFixed(1)} days. They cannot meet, mate, smell each other or feel each other's pulses. ${status.cfg.barrier === 'glass' ? 'Through glass they can still see each other.' : 'Nor can they see each other.'}`
             : topic.reunited
               ? 'Reunited. The journal is watching for signals crossing from one side to the other.'
               : 'The populations have never been separated.'}

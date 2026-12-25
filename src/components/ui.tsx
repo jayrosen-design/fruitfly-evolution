@@ -146,11 +146,13 @@ export const Slider = ({
   <label className="slider">
     <span>
       {label}
-      <output>{show ?? value}</output>
+      {/* Not an output element: a label would name that and leave the slider without a name. */}
+      <b>{show ?? value}</b>
     </span>
     <input
       className={style}
       type="range"
+      aria-valuetext={show}
       min={min}
       max={max}
       step={step}

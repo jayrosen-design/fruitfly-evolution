@@ -19,5 +19,6 @@ self.addEventListener('activate', (e) =>
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const wanted = e.request.mode === 'navigate' ? './' : e.request;
-  e.respondWith(caches.match(wanted).then((hit) => hit ?? fetch(e.request)));
+  // Many servers answer with Vary: Origin, and a module script asks with other headers than the installer did.
+  e.respondWith(caches.match(wanted, { ignoreVary: true }).then((hit) => hit ?? fetch(e.request)));
 });

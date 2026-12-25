@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "experiments": "tsx scripts/run-experiments.ts",
+    "lesson": "tsx scripts/run-lesson.ts",
     "bench": "tsx scripts/bench.ts",
     "world": "tsx scripts/run-world.ts",
     "e2e": "node scripts/e2e.mjs"

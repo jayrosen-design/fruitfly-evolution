@@ -597,6 +597,7 @@ export class Stage {
       l,
       Math.min(1, 1 - l + (this.raining ? 0.5 : 0)),
       this.barrier,
+      this.rig.camera.position,
     );
     if (now - this.shadowAt > 400) {
       this.shadowAt = now;

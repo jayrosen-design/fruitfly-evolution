@@ -118,7 +118,7 @@ export function LineChart({
                 <g key={s.name}>
                   {area && live.length === 1 && (
                     <path
-                      d={`M${pts[0].split(',')[0]},${Y(0)}L${pts.join('L')}L${X(x1)},${Y(0)}Z`}
+                      d={`M${pts[0].split(',')[0]},${Y(0)}L${pts.join('L')}L${pts.at(-1)!.split(',')[0]},${Y(0)}Z`}
                       fill={c}
                       opacity={0.12}
                     />
