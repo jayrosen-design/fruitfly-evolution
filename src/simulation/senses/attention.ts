@@ -10,7 +10,16 @@ import { encodeColour, encodeEdges, F, NF } from './features';
 import { SHAPE_HARMONICS, SHAPES } from './shapes';
 
 /** Bookkeeping for analysis and for re-finding a target. None of these numbers reaches a controller. */
-export const LOOK = { NONE: 0, SIGNAL: 1, TILE: 2, FRUIT: 3, LANDMARK: 4, AGENT: 5, VIBRATION: 6, CHEMICAL: 7 } as const;
+export const LOOK = {
+  NONE: 0,
+  SIGNAL: 1,
+  TILE: 2,
+  FRUIT: 3,
+  LANDMARK: 4,
+  AGENT: 5,
+  VIBRATION: 6,
+  CHEMICAL: 7,
+} as const;
 
 const MAX = 48;
 const kind = new Uint8Array(MAX);
@@ -35,7 +44,16 @@ const BODY = [0.7, 0.25, 0, 0, 0];
 
 let n = 0;
 
-function consider(w: World, i: number, k: number, r: number, x: number, z: number, radius: number, contrast: number): void {
+function consider(
+  w: World,
+  i: number,
+  k: number,
+  r: number,
+  x: number,
+  z: number,
+  radius: number,
+  contrast: number,
+): void {
   const p = w.pop;
   const dx = x - p.x[i];
   const dz = z - p.z[i];
@@ -85,7 +103,12 @@ function describe(w: World, i: number, c: number): void {
     }
     case LOOK.LANDMARK: {
       const o = w.terrain.landmarks[r];
-      encodeColour(features, o.kind === 'mushroom' ? 25 : 40, o.kind === 'rock' ? 0.05 : 0.3, 0.35 + 0.2 * o.tint);
+      encodeColour(
+        features,
+        o.kind === 'mushroom' ? 25 : 40,
+        o.kind === 'rock' ? 0.05 : 0.3,
+        0.35 + 0.2 * o.tint,
+      );
       encodeEdges(features, o.kind === 'log' ? BODY : ROUND, size[c], acuity);
       break;
     }
@@ -121,7 +144,16 @@ export function attend(w: World, i: number): void {
   n = 0;
   w.signals.forEach((s) => {
     const [sx, sz] = signalPosition(s, time);
-    consider(w, i, LOOK.SIGNAL, s.id, sx, sz, s.spec.size, s.spec.flashes || s.spec.motion !== 'still' ? 1.25 : 1);
+    consider(
+      w,
+      i,
+      LOOK.SIGNAL,
+      s.id,
+      sx,
+      sz,
+      s.spec.size,
+      s.spec.flashes || s.spec.motion !== 'still' ? 1.25 : 1,
+    );
   });
   for (let t = 0; t < 9 && cfg.platform; t++) {
     const [tx, tz] = w.terrain.tilePosition(t);
@@ -129,7 +161,8 @@ export function attend(w: World, i: number): void {
   }
   w.fruit.forEach((f) => consider(w, i, LOOK.FRUIT, f.id, f.x, f.z, f.r, 0.8 * passive));
   w.terrain.landmarks.forEach((o, k) => {
-    if (Math.abs(o.x - x) + Math.abs(o.z - z) < 12) consider(w, i, LOOK.LANDMARK, k, o.x, o.z, o.r, 0.35 * passive);
+    if (Math.abs(o.x - x) + Math.abs(o.z - z) < 12)
+      consider(w, i, LOOK.LANDMARK, k, o.x, o.z, o.r, 0.35 * passive);
   });
   const m = w.hash.near(p, x, z, 5, nearby);
   for (let q = 0; q < m; q++) {
@@ -195,7 +228,12 @@ export function attend(w: World, i: number): void {
     // An expectation is disconfirmed only when neither this agent nor one it can see has just been fed here.
     const quiet = time - Math.max(p.lastReward[i], p.lastObserved[i]);
     if (dist < 4 && quiet > 3 && kind[c] !== LOOK.AGENT) extinguish(p, i, rate * hunger);
-    if (cfg.socialLearning && kind[c] === LOOK.AGENT && p.mode[ref[c]] === MODE.FEED && p.reward[ref[c]] > 0) {
+    if (
+      cfg.socialLearning &&
+      kind[c] === LOOK.AGENT &&
+      p.mode[ref[c]] === MODE.FEED &&
+      p.reward[ref[c]] > 0
+    ) {
       const seen = p.genes[g + G.socialLearning] * 0.8;
       // One look stands for the moment watched, so it counts for more than a single reward step.
       p.dopamine[i] = reinforce(p, i, seen, rate * 8);
@@ -207,7 +245,9 @@ export function attend(w: World, i: number): void {
 
   // Caution is the evidence an agent needs: value below half of it does not attract.
   const caution = p.genes[g + G.caution];
-  const worth = p.genes[g + G.valueGain] * (value > 0 ? Math.max(0, value - 0.5 * caution) * (0.15 + 0.95 * hunger) : value);
+  const worth =
+    p.genes[g + G.valueGain] *
+    (value > 0 ? Math.max(0, value - 0.5 * caution) * (0.15 + 0.95 * hunger) : value);
   const wonder = p.genes[g + G.curiosity] * novelty * (1 - 1.2 * caution);
   const u = (worth + wonder) * (0.5 + 0.5 * salience[c]);
   if (Math.abs(u) > Math.abs(p.goalU[i]) || p.goalRef[i] === kind[c] * 1e6 + ref[c]) {

@@ -27,18 +27,17 @@ interface Header {
   extra?: unknown;
 }
 
-const kindOf = (c: ArrayBufferView) => (c instanceof Float32Array ? 'f32' : c instanceof Int32Array ? 'i32' : 'u8');
+const kindOf = (c: ArrayBufferView) =>
+  c instanceof Float32Array ? 'f32' : c instanceof Int32Array ? 'i32' : 'u8';
 const pad = (n: number) => (n + 3) & ~3;
 
 /** One self-describing binary block: header JSON, then every agent column, field and egg genome. */
 export function saveWorld(w: World, extra?: unknown): ArrayBuffer {
   const p = w.pop;
   const rows = p.count ? p.rows[p.count - 1] + 1 : 0;
-  const parts: [string, 'f32' | 'i32' | 'u8', ArrayBufferView & { length: number }][] = Object.entries(p.columns).map(([name, c]) => [
-    name,
-    kindOf(c),
-    c.subarray(0, (c.length / p.cap) * rows),
-  ]);
+  const parts: [string, 'f32' | 'i32' | 'u8', ArrayBufferView & { length: number }][] = Object.entries(
+    p.columns,
+  ).map(([name, c]) => [name, kindOf(c), c.subarray(0, (c.length / p.cap) * rows)]);
   parts.push(['fields', 'f32', w.fields.data]);
   const n = genomeSize(p.H);
   const genomes = new Float32Array(w.eggs.length * n);
@@ -81,9 +80,13 @@ export function saveWorld(w: World, extra?: unknown): ArrayBuffer {
 
 export function readHeader(data: ArrayBuffer): Header {
   const view = new DataView(data);
-  if (data.byteLength < 8 || view.getUint32(0, true) !== MAGIC) throw new Error('This file is not a Drosophila save.');
-  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 8, view.getUint32(4, true)))) as Header;
-  if (header.version > SAVE_VERSION) throw new Error(`This save needs a newer version of the application (save format ${header.version}).`);
+  if (data.byteLength < 8 || view.getUint32(0, true) !== MAGIC)
+    throw new Error('This file is not a Drosophila save.');
+  const header = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(data, 8, view.getUint32(4, true))),
+  ) as Header;
+  if (header.version > SAVE_VERSION)
+    throw new Error(`This save needs a newer version of the application (save format ${header.version}).`);
   return header;
 }
 
@@ -94,7 +97,12 @@ export function loadWorld(data: ArrayBuffer): { world: World; extra: unknown } {
   let o = 8 + pad(new DataView(data).getUint32(4, true));
   let genomes = new Float32Array(0);
   h.columns.forEach(([name, kind, length]) => {
-    const c = kind === 'f32' ? new Float32Array(data, o, length) : kind === 'i32' ? new Int32Array(data, o, length) : new Uint8Array(data, o, length);
+    const c =
+      kind === 'f32'
+        ? new Float32Array(data, o, length)
+        : kind === 'i32'
+          ? new Int32Array(data, o, length)
+          : new Uint8Array(data, o, length);
     o += pad(c.byteLength);
     if (name === 'fields') w.fields.data.set(c);
     else if (name === 'eggs') genomes = c as Float32Array<ArrayBuffer>;

@@ -43,7 +43,10 @@ export function noiseField(n: number, cells: number, octaves: number, seed: numb
         const i1 = (i + 1) % c;
         const j1 = ((j + 1) % c) * c;
         const j0 = j * c;
-        out[y * n + x] += amp * ((g[j0 + i] * (1 - su) + g[j0 + i1] * su) * (1 - sv) + (g[j1 + i] * (1 - su) + g[j1 + i1] * su) * sv);
+        out[y * n + x] +=
+          amp *
+          ((g[j0 + i] * (1 - su) + g[j0 + i1] * su) * (1 - sv) +
+            (g[j1 + i] * (1 - su) + g[j1 + i1] * su) * sv);
       }
     }
   }
@@ -52,7 +55,12 @@ export function noiseField(n: number, cells: number, octaves: number, seed: numb
 }
 
 /** Surface albedo and normal map from one height field. */
-function relief(n: number, height: Float32Array, colour: (h: number, k: number) => [number, number, number], strength: number) {
+function relief(
+  n: number,
+  height: Float32Array,
+  colour: (h: number, k: number) => [number, number, number],
+  strength: number,
+) {
   const [c, g] = canvas(n);
   const [d, q] = canvas(n);
   const a = g.createImageData(n, n);
@@ -77,7 +85,8 @@ function relief(n: number, height: Float32Array, colour: (h: number, k: number) 
   return { map: texture(c, 1), normalMap: texture(d, 1, false) };
 }
 
-const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t))) as [number, number, number];
+const mix = (a: number[], b: number[], t: number) =>
+  a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t))) as [number, number, number];
 
 export function soil() {
   const n = 512;
@@ -85,24 +94,37 @@ export function soil() {
   const large = noiseField(n, 5, 3, 12);
   const grit = noiseField(n, 128, 1, 13);
   const height = h.map((v, k) => v * 0.7 + (grit[k] > 0.72 ? 0.35 : 0) + large[k] * 0.3);
-  return relief(n, height, (v, k) => {
-    const base = mix([118, 100, 84], [176, 156, 132], (v - 0.3) * 1.5);
-    return mix(base, grit[k] > 0.78 ? [214, 198, 172] : base, 0.6);
-  }, 3.2);
+  return relief(
+    n,
+    height,
+    (v, k) => {
+      const base = mix([118, 100, 84], [176, 156, 132], (v - 0.3) * 1.5);
+      return mix(base, grit[k] > 0.78 ? [214, 198, 172] : base, 0.6);
+    },
+    3.2,
+  );
 }
 
 export function stone() {
   const n = 256;
   const h = noiseField(n, 6, 5, 21);
   const s = noiseField(n, 64, 1, 22);
-  return relief(n, h, (v, k) => mix(mix([120, 118, 114], [205, 200, 192], (v - 0.25) * 1.7), [235, 232, 224], s[k] > 0.8 ? 0.5 : 0), 5);
+  return relief(
+    n,
+    h,
+    (v, k) =>
+      mix(mix([120, 118, 114], [205, 200, 192], (v - 0.25) * 1.7), [235, 232, 224], s[k] > 0.8 ? 0.5 : 0),
+    5,
+  );
 }
 
 export function bark() {
   const n = 256;
   const a = noiseField(n, 5, 4, 31);
   const h = new Float32Array(n * n);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = Math.abs(Math.sin((x / n) * Math.PI * 14 + a[y * n + x] * 7)) * 0.7 + a[y * n + x] * 0.3;
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++)
+      h[y * n + x] = Math.abs(Math.sin((x / n) * Math.PI * 14 + a[y * n + x] * 7)) * 0.7 + a[y * n + x] * 0.3;
   return relief(n, h, (v) => mix([84, 66, 52], [176, 148, 120], v), 3);
 }
 
@@ -112,11 +134,16 @@ export function peel(kind: 'pits' | 'speckle' | 'plain') {
   const f = noiseField(n, kind === 'pits' ? 48 : 90, 1, 41);
   const w = noiseField(n, 5, 3, 42);
   const h = f.map((v) => (kind === 'pits' ? 1 - Math.max(0, v - 0.55) * 2 : 0.5));
-  return relief(n, h, (v, k) => {
-    const s = 205 + 50 * w[k] - (kind === 'pits' ? (1 - v) * 40 : 0);
-    const dot = kind === 'speckle' && f[k] > 0.86 ? 40 : 0;
-    return [Math.min(255, s + dot), Math.min(255, s + dot), Math.min(255, s * 0.96 + dot)];
-  }, kind === 'pits' ? 2.4 : 0.2);
+  return relief(
+    n,
+    h,
+    (v, k) => {
+      const s = 205 + 50 * w[k] - (kind === 'pits' ? (1 - v) * 40 : 0);
+      const dot = kind === 'speckle' && f[k] > 0.86 ? 40 : 0;
+      return [Math.min(255, s + dot), Math.min(255, s + dot), Math.min(255, s * 0.96 + dot)];
+    },
+    kind === 'pits' ? 0.5 : 0.2,
+  );
 }
 
 export function strawberrySkin() {
@@ -144,14 +171,24 @@ export function strawberrySkin() {
 /** A wing seen flat: hinge at the left edge, membrane in the colour channels, veins darker. */
 export function wing() {
   const [c, g] = canvas(256, 128);
-  const shape = new Path2D('M2 70 C 30 34, 90 12, 170 12 C 226 14, 254 40, 252 68 C 248 104, 200 122, 140 120 C 80 118, 30 104, 2 78 Z');
-  g.fillStyle = 'rgba(232,240,246,.42)';
+  const shape = new Path2D(
+    'M2 70 C 30 34, 90 12, 170 12 C 226 14, 254 40, 252 68 C 248 104, 200 122, 140 120 C 80 118, 30 104, 2 78 Z',
+  );
+  g.fillStyle = 'rgba(214,220,222,.3)';
   g.fill(shape);
   g.save();
   g.clip(shape);
   g.strokeStyle = 'rgba(84,58,34,.95)';
   g.lineWidth = 2.4;
-  ['M2 68 C 60 26,130 16,214 22', 'M2 71 C 70 42,150 36,246 50', 'M2 74 C 70 62,160 62,252 74', 'M2 77 C 60 86,130 94,222 106', 'M30 84 C 60 104,90 112,130 118', 'M118 42 L122 64', 'M168 62 L160 97'].forEach((d) => g.stroke(new Path2D(d)));
+  [
+    'M2 68 C 60 26,130 16,214 22',
+    'M2 71 C 70 42,150 36,246 50',
+    'M2 74 C 70 62,160 62,252 74',
+    'M2 77 C 60 86,130 94,222 106',
+    'M30 84 C 60 104,90 112,130 118',
+    'M118 42 L122 64',
+    'M168 62 L160 97',
+  ].forEach((d) => g.stroke(new Path2D(d)));
   g.restore();
   g.lineWidth = 3;
   g.strokeStyle = 'rgba(70,48,30,.95)';
@@ -208,6 +245,25 @@ export function condensation() {
     g.arc(x, y, r, 0, 7);
     g.fill();
   }
+  const t = texture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
+/** A soft-edged beam, bright at the top and gone before the ground. */
+export function beam() {
+  const [c, g] = canvas(256);
+  const d = g.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) {
+    const v = y / 255;
+    const half = 0.3 + 0.2 * v;
+    for (let x = 0; x < 256; x++) {
+      const u = Math.abs(x / 255 - 0.5) / half;
+      const a = Math.max(0, 1 - u * u) ** 1.6 * (1 - v) ** 1.3 * Math.min(1, v * 14);
+      d.data.set([255, 255, 255, 255 * a], (y * 256 + x) * 4);
+    }
+  }
+  g.putImageData(d, 0, 0);
   return texture(c);
 }
 
@@ -238,7 +294,9 @@ export function ringTexture() {
 export function glyph(shape: ShapeName, glow = 22) {
   const [c, g] = canvas(256);
   const p = new Path2D();
-  outline(shape).forEach(([x, y], i) => (i ? p.lineTo(128 + x * 88, 128 - y * 88) : p.moveTo(128 + x * 88, 128 - y * 88)));
+  outline(shape).forEach(([x, y], i) =>
+    i ? p.lineTo(128 + x * 88, 128 - y * 88) : p.moveTo(128 + x * 88, 128 - y * 88),
+  );
   p.closePath();
   g.shadowColor = '#fff';
   g.shadowBlur = glow;

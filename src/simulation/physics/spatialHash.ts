@@ -9,7 +9,11 @@ export class SpatialHash {
   private readonly head: Int32Array;
   private readonly next: Int32Array;
 
-  constructor(readonly width: number, readonly depth: number, cap: number) {
+  constructor(
+    readonly width: number,
+    readonly depth: number,
+    cap: number,
+  ) {
     this.nx = Math.ceil(width / HASH_CELL);
     this.nz = Math.ceil(depth / HASH_CELL);
     this.head = new Int32Array(this.nx * this.nz);
@@ -24,7 +28,8 @@ export class SpatialHash {
     this.head.fill(-1);
     for (let n = p.count - 1; n >= 0; n--) {
       const i = p.rows[n];
-      const c = this.index(p.z[i], this.depth / 2, this.nz) * this.nx + this.index(p.x[i], this.width / 2, this.nx);
+      const c =
+        this.index(p.z[i], this.depth / 2, this.nz) * this.nx + this.index(p.x[i], this.width / 2, this.nx);
       this.next[i] = this.head[c];
       this.head[c] = i;
     }

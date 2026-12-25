@@ -16,6 +16,8 @@ export interface Metrics {
   starved: number;
   /** Signals per agent per day. */
   signalling: number;
+  /** Counts of each kind of signal since the last sample. */
+  mix: number[];
   signalEntropy: number;
   signalInformation: number;
   /** Bits over activity modes. */
@@ -97,6 +99,7 @@ export class Society {
   private contacts = new Map<number, number>();
   private messages = new Map<number, number>();
   private readonly near = new Int32Array(24);
+  private mix = new Array(PRESS).fill(0) as number[];
   private window = { signals: 0, answers: 0, paid: 0, births: 0, deaths: 0, starved: 0, eaten: 0 };
   private answered = new Map<number, number>();
   private rep = new Map<number, number[]>();
@@ -104,14 +107,32 @@ export class Society {
   constructor(readonly w: World) {
     this.nx = Math.round(w.cfg.width / HEAT_CELL);
     this.nz = Math.round(w.cfg.depth / HEAT_CELL);
-    this.data = { history: [], every: 10, contacts: [], messages: [], ancestry: [], deathAges: [], repertoires: [], heat: new Array(this.nx * this.nz).fill(0) };
+    this.data = {
+      history: [],
+      every: 10,
+      contacts: [],
+      messages: [],
+      ancestry: [],
+      deathAges: [],
+      repertoires: [],
+      heat: new Array(this.nx * this.nz).fill(0),
+    };
     const p = w.pop;
-    for (let n = 0; n < p.count; n++) this.data.ancestry.push({ id: p.id[p.rows[n]], a: 0, b: 0, generation: p.generation[p.rows[n]], born: w.time, died: -1 });
+    for (let n = 0; n < p.count; n++)
+      this.data.ancestry.push({
+        id: p.id[p.rows[n]],
+        a: 0,
+        b: 0,
+        generation: p.generation[p.rows[n]],
+        born: w.time,
+        died: -1,
+      });
   }
 
   /** Plain data for saving. */
   save(): SocietyData {
-    const list = (m: Map<number, number>) => [...m].map(([k, v]) => ({ a: Math.floor(k / 1048576), b: k % 1048576, w: Math.round(v * 100) / 100 }));
+    const list = (m: Map<number, number>) =>
+      [...m].map(([k, v]) => ({ a: Math.floor(k / 1048576), b: k % 1048576, w: Math.round(v * 100) / 100 }));
     this.data.contacts = list(this.contacts);
     this.data.messages = list(this.messages);
     this.data.repertoires = [...this.rep].map(([id, r]) => [id, ...r]);
@@ -146,6 +167,7 @@ export class Society {
     } else if (e.type === 'signal') {
       window.signals++;
       if (e.signal === PRESS) return;
+      this.mix[e.signal]++;
       let r = this.rep.get(e.id);
       if (!r) {
         const row = w.pop.rowOf(e.id);
@@ -234,6 +256,7 @@ export class Society {
       deaths: q.deaths,
       starved: q.starved,
       signalling: q.signals / n / days,
+      mix: this.mix,
       signalEntropy: entropy(totals),
       signalInformation: this.information(),
       behaviouralDiversity: entropy(modes),
@@ -247,7 +270,16 @@ export class Society {
       complexity: strong / Math.max(1, Math.min(40, rows.length)),
     };
     m.intake = Math.max(0, m.intake);
-    this.window = { signals: 0, answers: 0, paid: 0, births: 0, deaths: 0, starved: 0, eaten: rows.reduce((s, i) => s + p.eaten[i], 0) };
+    this.window = {
+      signals: 0,
+      answers: 0,
+      paid: 0,
+      births: 0,
+      deaths: 0,
+      starved: 0,
+      eaten: rows.reduce((s, i) => s + p.eaten[i], 0),
+    };
+    this.mix = new Array(PRESS).fill(0) as number[];
     this.data.history.push(m);
     // Long runs keep the whole history at a coarser step.
     if (this.data.history.length > MAX_HISTORY) {
@@ -281,7 +313,11 @@ export function describeRoles(w: World, s: Society): Role[] {
   s.data.contacts.forEach((e) => [e.a, e.b].forEach((id) => contacts.set(id, (contacts.get(id) ?? 0) + 1)));
   const days = (i: number) => p.age[i] / w.cfg.dayLength;
   const measures: [string, (i: number) => number, (v: number) => string][] = [
-    ['Potential information broker', (i) => answers.get(p.id[i]) ?? 0, (v) => `its pulses drew ${v.toFixed(0)} recent approaches`],
+    [
+      'Potential information broker',
+      (i) => answers.get(p.id[i]) ?? 0,
+      (v) => `its pulses drew ${v.toFixed(0)} recent approaches`,
+    ],
     ['Frequent signaller', (i) => p.signals[i] / days(i), (v) => `${v.toFixed(0)} signals a day`],
     ['Wide traveller', (i) => p.travelled[i] / days(i), (v) => `${v.toFixed(0)} cm a day`],
     ['Well connected', (i) => contacts.get(p.id[i]) ?? 0, (v) => `${v.toFixed(0)} recent close contacts`],
@@ -292,7 +328,12 @@ export function describeRoles(w: World, s: Society): Role[] {
     const m = mean(v);
     const d = sd(v);
     return rows
-      .map((i, k) => ({ id: p.id[i], role, z: d ? (v[k] - m) / d : 0, evidence: `${say(v[k])}; average ${m.toFixed(1)}` }))
+      .map((i, k) => ({
+        id: p.id[i],
+        role,
+        z: d ? (v[k] - m) / d : 0,
+        evidence: `${say(v[k])}; average ${m.toFixed(1)}`,
+      }))
       .filter((q) => q.z > 2)
       .sort((x, y) => y.z - x.z)
       .slice(0, 3)

@@ -62,7 +62,8 @@ export function move(w: World, i: number, dt: number): void {
   if (mode === MODE.WALK) v = WALK_SPEED * pace * Math.max(0, Math.min(1.3, walk));
   else if (mode === MODE.FLY) v = FLY_SPEED * pace * (p.altitude[i] < 0 ? 0.5 : 1);
   p.speed[i] += (v - p.speed[i]) * (mode === MODE.FLY ? 0.25 : 0.5);
-  if (mode <= MODE.FLY) p.heading[i] = angle(p.heading[i] + Math.tanh(turn) * (mode === MODE.FLY ? 4.5 : 3.4) * dt);
+  if (mode <= MODE.FLY)
+    p.heading[i] = angle(p.heading[i] + Math.tanh(turn) * (mode === MODE.FLY ? 4.5 : 3.4) * dt);
 
   const step = p.speed[i] * dt;
   const x0 = p.x[i];
@@ -81,7 +82,8 @@ export function move(w: World, i: number, dt: number): void {
       blocked = true;
     }
   }
-  if ((hit || blocked) && mode === MODE.FLY) p.heading[i] = angle(p.heading[i] + (rng.next() < 0.5 ? 1 : -1) * 0.5);
+  if ((hit || blocked) && mode === MODE.FLY)
+    p.heading[i] = angle(p.heading[i] + (rng.next() < 0.5 ? 1 : -1) * 0.5);
   p.x[i] = x;
   p.z[i] = z;
   p.travelled[i] += step;
@@ -124,10 +126,19 @@ export function move(w: World, i: number, dt: number): void {
 
   if (cfg.metabolism) {
     const heat = w.metabolicRate;
-    const use = COST.base * (mode === MODE.REST ? 0.7 : 1) + (mode === MODE.WALK ? COST.walk * pace : 0) + (mode === MODE.FLY ? COST.fly * pace * pace : 0);
+    const use =
+      COST.base * (mode === MODE.REST ? 0.7 : 1) +
+      (mode === MODE.WALK ? COST.walk * pace : 0) +
+      (mode === MODE.FLY ? COST.fly * pace * pace : 0);
     p.energy[i] = Math.max(0, p.energy[i] - use * heat * dt);
     if (p.energy[i] <= 0) p.health[i] -= dt / 40;
     else if (p.health[i] < 1) p.health[i] = Math.min(1, p.health[i] + dt / 120);
   }
-  p.fatigue[i] = Math.max(0, Math.min(1, p.fatigue[i] + (mode === MODE.REST ? -dt / (0.22 * cfg.dayLength) : dt / (0.85 * cfg.dayLength))));
+  p.fatigue[i] = Math.max(
+    0,
+    Math.min(
+      1,
+      p.fatigue[i] + (mode === MODE.REST ? -dt / (0.22 * cfg.dayLength) : dt / (0.85 * cfg.dayLength)),
+    ),
+  );
 }

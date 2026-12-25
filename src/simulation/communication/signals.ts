@@ -54,7 +54,8 @@ export function signalName(s: SignalSpec): string {
 }
 
 /** Two projections with the same key are the same sign, whatever their place or size. */
-export const signalKey = (s: SignalSpec) => `${s.shape}/${Math.round(s.hue / 20) % 18}/${s.sat < 0.15 ? 0 : 1}/${s.flashes}/${s.motion}`;
+export const signalKey = (s: SignalSpec) =>
+  `${s.shape}/${Math.round(s.hue / 20) % 18}/${s.sat < 0.15 ? 0 : 1}/${s.flashes}/${s.motion}`;
 
 export function signalPosition(s: HumanSignal, time: number): [number, number] {
   if (s.spec.motion === 'still') return [s.x, s.z];

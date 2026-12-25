@@ -27,7 +27,14 @@ export const FRUIT_LOOK: Record<FruitKind, [number, number, number]> = {
   drop: [200, 0.05, 0.85],
 };
 
-const RADIUS: Record<FruitKind, number> = { banana: 1.9, strawberry: 1.35, orange: 2.1, apple: 2.0, grape: 0.95, drop: 0.55 };
+const RADIUS: Record<FruitKind, number> = {
+  banana: 1.9,
+  strawberry: 1.35,
+  orange: 2.1,
+  apple: 2.0,
+  grape: 0.95,
+  drop: 0.55,
+};
 
 const curve = (t: number, points: [number, number][]) => {
   for (let i = 1; i < points.length; i++) {
@@ -43,13 +50,29 @@ export const ripeness = (f: Fruit) => Math.min(1, f.age / f.span);
 
 /** Taste, -1 bitter to 1 sweet. Fruit is best while it ferments and bitter once it moulds. */
 export const taste = (f: Fruit) =>
-  f.kind === 'drop' ? 1 : curve(ripeness(f), [[0, 0.55], [0.3, 0.95], [0.7, 1], [0.88, 0.4], [1, -0.7]]);
+  f.kind === 'drop'
+    ? 1
+    : curve(ripeness(f), [
+        [0, 0.55],
+        [0.3, 0.95],
+        [0.7, 1],
+        [0.88, 0.4],
+        [1, -0.7],
+      ]);
 
 /** Odour released each second. */
 export const odour = (f: Fruit) =>
   f.kind === 'drop'
     ? 0
-    : curve(ripeness(f), [[0, 0.25], [0.3, 0.8], [0.65, 1], [0.9, 0.55], [1, 0.25]]) * (0.35 + 0.65 * (f.mass / f.mass0)) * f.r;
+    : curve(ripeness(f), [
+        [0, 0.25],
+        [0.3, 0.8],
+        [0.65, 1],
+        [0.9, 0.55],
+        [1, 0.25],
+      ]) *
+      (0.35 + 0.65 * (f.mass / f.mass0)) *
+      f.r;
 
 export function fruitRadius(kind: FruitKind, mass: number, mass0: number): number {
   return RADIUS[kind] * (0.55 + 0.45 * Math.cbrt(Math.max(0, mass / mass0)));

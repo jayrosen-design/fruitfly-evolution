@@ -1,5 +1,11 @@
 import { MODE } from '../agents/population';
-import { signalKey, signalName, signalPosition, type HumanSignal, type SignalSpec } from '../communication/signals';
+import {
+  signalKey,
+  signalName,
+  signalPosition,
+  type HumanSignal,
+  type SignalSpec,
+} from '../communication/signals';
 import { EMISSIONS, PRESS } from '../evolution/genome';
 import { hypot } from '../hypot';
 import { cloneWorld } from '../persistence/serialize';
@@ -70,7 +76,13 @@ export interface TileEntry {
   agents: number[];
 }
 
-export type Status = 'Collecting' | 'Correlation only' | 'Attraction, cause unknown' | 'Supported association' | 'Generalised association' | 'Not supported';
+export type Status =
+  | 'Collecting'
+  | 'Correlation only'
+  | 'Attraction, cause unknown'
+  | 'Supported association'
+  | 'Generalised association'
+  | 'Not supported';
 
 export interface Assessment {
   status: Status;
@@ -108,15 +120,22 @@ export function assess(e: HumanEntry, others: HumanEntry[]): Assessment {
   const far = probes.filter((q) => paired.every((r) => hypot(r.x - q.x, r.z - q.z) > 6));
   const places: Presentation[] = [];
   far.forEach((q) => places.every((r) => hypot(r.x - q.x, r.z - q.z) > 5) && places.push(q));
-  const never = others.filter((o) => o.key !== e.key && !o.presentations.some((q) => q.food)).flatMap((o) => o.presentations);
+  const never = others
+    .filter((o) => o.key !== e.key && !o.presentations.some((q) => q.food))
+    .flatMap((o) => o.presentations);
   const before = earlier.length ? rate(earlier, 'reached') - rate(earlier, 'sham') : null;
-  const reference = Math.max(before ?? -1, never.length >= 3 ? rate(never, 'reached') - rate(never, 'sham') : -1);
+  const reference = Math.max(
+    before ?? -1,
+    never.length >= 3 ? rate(never, 'reached') - rate(never, 'sham') : -1,
+  );
   const effect = response - baseline;
 
   let status: Status;
-  if (probes.length < MIN_PROBES) status = paired.length >= 3 && probes.length === 0 ? 'Correlation only' : 'Collecting';
+  if (probes.length < MIN_PROBES)
+    status = paired.length >= 3 && probes.length === 0 ? 'Correlation only' : 'Collecting';
   else if (p >= 0.05 || effect < 0.05) status = 'Not supported';
-  else if (paired.length < 3 || reference < -0.5 || effect < reference + 0.05) status = 'Attraction, cause unknown';
+  else if (paired.length < 3 || reference < -0.5 || effect < reference + 0.05)
+    status = 'Attraction, cause unknown';
   else {
     const f = far.length >= 3 ? rate(far, 'reached') - rate(far, 'sham') : 0;
     status = places.length >= 3 && f >= 0.05 ? 'Generalised association' : 'Supported association';
@@ -124,21 +143,40 @@ export function assess(e: HumanEntry, others: HumanEntry[]): Assessment {
 
   const alternatives: string[] = [];
   if (e.valuedAtFirst > 0.15) {
-    alternatives.push(`${Math.round(e.valuedAtFirst * 100)}% of agents already valued this appearance before it was first shown, probably because some fruit looks similar.`);
+    alternatives.push(
+      `${Math.round(e.valuedAtFirst * 100)}% of agents already valued this appearance before it was first shown, probably because some fruit looks similar.`,
+    );
   }
-  if (probes.length < MIN_PROBES) alternatives.push(`Only ${probes.length} showings without food so far; at least ${MIN_PROBES} are needed.`);
+  if (probes.length < MIN_PROBES)
+    alternatives.push(
+      `Only ${probes.length} showings without food so far; at least ${MIN_PROBES} are needed.`,
+    );
   const smelly = probes.filter((q) => q.odour).length;
-  if (smelly) alternatives.push(`Fruit odour was present at ${smelly} of ${probes.length} test places, so agents may have followed a smell.`);
-  if (reference < -0.5) alternatives.push('Curiosity or innate preference is not excluded: this signal was not tested before pairing, and no never-paired signal has been shown three times.');
-  if (paired.length && e.presentations.length < 10) alternatives.push('Nearby agents may be drawn by each other and not by the signal.');
-  if (places.length < 3) alternatives.push('Agents may have learned the place and not the signal: test at three or more new places.');
-  if (paired.length >= 3) alternatives.push('Repeated reward raises general activity. The level 2 experiment controls for this.');
+  if (smelly)
+    alternatives.push(
+      `Fruit odour was present at ${smelly} of ${probes.length} test places, so agents may have followed a smell.`,
+    );
+  if (reference < -0.5)
+    alternatives.push(
+      'Curiosity or innate preference is not excluded: this signal was not tested before pairing, and no never-paired signal has been shown three times.',
+    );
+  if (paired.length && e.presentations.length < 10)
+    alternatives.push('Nearby agents may be drawn by each other and not by the signal.');
+  if (places.length < 3)
+    alternatives.push(
+      'Agents may have learned the place and not the signal: test at three or more new places.',
+    );
+  if (paired.length >= 3)
+    alternatives.push('Repeated reward raises general activity. The level 2 experiment controls for this.');
   return {
     status,
     probes: probes.length,
     paired: paired.length,
     response,
-    responseCI: wilson(probes.reduce((s, q) => s + q.reached, 0), probes.reduce((s, q) => s + q.watched, 0)),
+    responseCI: wilson(
+      probes.reduce((s, q) => s + q.reached, 0),
+      probes.reduce((s, q) => s + q.watched, 0),
+    ),
     baseline,
     p,
     before,
@@ -192,6 +230,8 @@ export interface RosettaData {
   human: HumanEntry[];
   agent: AgentEntry[];
   tiles: TileEntry[];
+  /** Share of living agents that value each human signal, sampled as time passes. */
+  timeline: { day: number; share: Record<string, number> }[];
 }
 
 const addTo = (list: number[], v: number) => {
@@ -217,6 +257,7 @@ export class Rosetta {
       note: '',
     })),
     tiles: Array.from({ length: 9 }, (_, tile) => ({ tile, presses: 0, answered: 0, agents: [] })),
+    timeline: [],
   };
   private watches: Watch[] = [];
   /** The same world without the human's lights, stepped alongside while any light is on. */
@@ -289,7 +330,9 @@ export class Rosetta {
   private follow(signal: number, row: number): void {
     const p = this.w.pop;
     // The comparison is an agent doing the same thing at the same moment that did not signal.
-    const silent = [...p.rows.slice(0, p.count)].filter((i) => i !== row && p.mode[i] === p.mode[row] && this.w.time - p.lastEmissionTime[i] > 5);
+    const silent = [...p.rows.slice(0, p.count)].filter(
+      (i) => i !== row && p.mode[i] === p.mode[row] && this.w.time - p.lastEmissionTime[i] > 5,
+    );
     if (!silent.length) return;
     const other = silent[this.rng.int(silent.length)];
     this.trials.push({
@@ -311,15 +354,39 @@ export class Rosetta {
     this.pending = null;
     const key = signalKey(spec);
     if (!this.entry(key)) {
-      this.data.human.push({ key, name: signalName(spec), spec, first: w.time, valuedAtFirst: shareKnowing(valuesOf(w, spec)), presentations: [], agents: [], generations: [], fedBeside: [], lastPaired: -1, note: '', meaning: '' });
+      this.data.human.push({
+        key,
+        name: signalName(spec),
+        spec,
+        first: w.time,
+        valuedAtFirst: shareKnowing(valuesOf(w, spec)),
+        presentations: [],
+        agents: [],
+        generations: [],
+        fedBeside: [],
+        lastPaired: -1,
+        note: '',
+        meaning: '',
+      });
     }
     const probe = new Float32Array(3);
     w.fields.probe(0, s.x, s.z, probe);
     const eligible = (v: World) => {
       const p = v.pop;
-      return [...p.rows.slice(0, p.count)].filter((i) => hypot(p.x[i] - s.x, p.z[i] - s.z) > START).map((i) => p.id[i]);
+      return [...p.rows.slice(0, p.count)]
+        .filter((i) => hypot(p.x[i] - s.x, p.z[i] - s.z) > START)
+        .map((i) => p.id[i]);
     };
-    this.watches.push({ signal: { ...s }, key, eligible: eligible(w), reached: new Set(), shamEligible: eligible(this.shadow), shamReached: new Set(), food: false, odour: probe[0] > 0.15 });
+    this.watches.push({
+      signal: { ...s },
+      key,
+      eligible: eligible(w),
+      reached: new Set(),
+      shamEligible: eligible(this.shadow),
+      shamReached: new Set(),
+      food: false,
+      odour: probe[0] > 0.15,
+    });
   }
 
   private static mark(v: World, q: Watch, eligible: number[], reached: Set<number>): void {
@@ -328,7 +395,8 @@ export class Rosetta {
     const ok = new Set(eligible);
     for (let n = 0; n < p.count; n++) {
       const i = p.rows[n];
-      if (p.mode[i] !== MODE.FLY && ok.has(p.id[i]) && hypot(p.x[i] - x, p.z[i] - z) < REACH) reached.add(p.id[i]);
+      if (p.mode[i] !== MODE.FLY && ok.has(p.id[i]) && hypot(p.x[i] - x, p.z[i] - z) < REACH)
+        reached.add(p.id[i]);
     }
   }
 
@@ -353,6 +421,7 @@ export class Rosetta {
       if (!this.watches.length) this.shadow = null;
     }
     if (w.tick % 10 === 0) this.second();
+    if (w.tick % 150 === 0 && this.data.human.length) this.remember();
   }
 
   private finish(q: Watch): void {
@@ -401,6 +470,15 @@ export class Rosetta {
       a.shamHeard += t.shamListeners.length;
       a.shamCame += arrived(t.shamListeners, t.sx, t.sz);
     });
+  }
+
+  private remember(): void {
+    const { timeline } = this.data;
+    timeline.push({
+      day: this.w.day,
+      share: Object.fromEntries(this.knowledge().map((k) => [k.key, Math.round(k.share * 1000) / 1000])),
+    });
+    if (timeline.length > 1200) this.data.timeline = timeline.filter((_, k) => k % 2 === 0);
   }
 
   /** Share of the living population that values each human signal, beside a stimulus nobody has ever been shown. */

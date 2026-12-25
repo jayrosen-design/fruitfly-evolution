@@ -17,9 +17,15 @@ export interface JobResult {
 self.onmessage = (e: MessageEvent<Job>) => {
   const { id, seed, source } = e.data;
   try {
-    const result = EXPERIMENTS.find((q) => q.id === id)!.run(seed, { source: source && loadWorld(source).world });
+    const result = EXPERIMENTS.find((q) => q.id === id)!.run(seed, {
+      source: source && loadWorld(source).world,
+    });
     self.postMessage({ id, seed, result } satisfies JobResult);
   } catch (error) {
-    self.postMessage({ id, seed, error: error instanceof Error ? error.message : String(error) } satisfies JobResult);
+    self.postMessage({
+      id,
+      seed,
+      error: error instanceof Error ? error.message : String(error),
+    } satisfies JobResult);
   }
 };

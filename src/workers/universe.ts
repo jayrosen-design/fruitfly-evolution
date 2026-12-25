@@ -34,7 +34,11 @@ export class Universe {
   private tickets = new Map<number, (r: { data: ArrayBuffer; day: number; population: number }) => void>();
   private ticket = 0;
 
-  constructor(readonly id: string, start: Extract<ToWorker, { type: 'start' | 'load' }>, private readonly listen: (m: FromWorker) => void) {
+  constructor(
+    readonly id: string,
+    start: Extract<ToWorker, { type: 'start' | 'load' }>,
+    private readonly listen: (m: FromWorker) => void,
+  ) {
     this.worker = new Worker(new URL('./simulation.worker.ts', import.meta.url), { type: 'module' });
     this.worker.onmessage = (e: MessageEvent<FromWorker>) => this.receive(e.data);
     this.worker.onerror = (e) => listen({ type: 'error', message: e.message });

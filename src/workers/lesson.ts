@@ -33,7 +33,11 @@ export class Lesson {
   private next: number;
   private readonly rng: Rng;
 
-  constructor(readonly plan: LessonPlan, readonly name: string, w: World) {
+  constructor(
+    readonly plan: LessonPlan,
+    readonly name: string,
+    w: World,
+  ) {
     this.rng = new Rng(w.tick ^ 0x1e55);
     this.next = w.time;
   }

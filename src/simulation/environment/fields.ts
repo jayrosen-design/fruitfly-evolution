@@ -13,7 +13,10 @@ export class ChemicalFields {
   readonly data: Float32Array;
   private readonly next: Float32Array;
 
-  constructor(readonly width: number, readonly depth: number) {
+  constructor(
+    readonly width: number,
+    readonly depth: number,
+  ) {
     this.nx = Math.round(width / FIELD_CELL);
     this.nz = Math.round(depth / FIELD_CELL);
     this.data = new Float32Array(this.nx * this.nz * CHANNELS);

@@ -14,7 +14,17 @@ export const START = 4.5;
 /** Move agents, with everything they have learned, into a new world. */
 export function transplant(from: World, rows: number[], cfg: SimConfig): World {
   const { kcCount, kcActive, hidden, seed, brainSeed } = from.cfg;
-  const w = new World({ ...cfg, kcCount, kcActive, hidden, brainSeed: brainSeed ?? seed, maxAgents: Math.max(cfg.maxAgents, rows.length) }, false);
+  const w = new World(
+    {
+      ...cfg,
+      kcCount,
+      kcActive,
+      hidden,
+      brainSeed: brainSeed ?? seed,
+      maxAgents: Math.max(cfg.maxAgents, rows.length),
+    },
+    false,
+  );
   const p = w.pop;
   rows.forEach((r) => {
     const i = p.claim();
@@ -25,7 +35,9 @@ export function transplant(from: World, rows: number[], cfg: SimConfig): World {
     p.x[i] = w.rng.range(-cfg.width / 2 + 1, cfg.width / 2 - 1);
     p.z[i] = w.rng.range(-cfg.depth / 2 + 1, cfg.depth / 2 - 1);
     p.y[i] = w.terrain.height(p.x[i], p.z[i]);
-    [p.goalU, p.startle, p.vibLevel, p.vibPulses, p.mode, p.speed, p.climb].forEach((c) => c.fill(0, i, i + 1));
+    [p.goalU, p.startle, p.vibLevel, p.vibPulses, p.mode, p.speed, p.climb].forEach((c) =>
+      c.fill(0, i, i + 1),
+    );
     [p.lastReward, p.lastObserved, p.vibTime, p.lastEmissionTime].forEach((c) => c.fill(-1e6, i, i + 1));
     p.lastLook[i] = 0;
     p.foodRow[i] = -1;
@@ -42,7 +54,11 @@ export class Lab {
   world: World;
   readonly rng: Rng;
 
-  constructor(readonly seed: number, overrides: Partial<SimConfig> = {}, world?: World) {
+  constructor(
+    readonly seed: number,
+    overrides: Partial<SimConfig> = {},
+    world?: World,
+  ) {
     this.world = world ?? new World({ ...LAB_CONFIG, ...overrides, seed });
     this.rng = new Rng(seed ^ 0x1abe);
   }
@@ -60,7 +76,10 @@ export class Lab {
   spot(avoid: Point[] = [], gap = 8): Point {
     const { width, depth } = this.world.cfg;
     for (let tries = 0; ; tries++) {
-      const q: Point = [this.rng.range(-width / 2 + 3, width / 2 - 3), this.rng.range(-depth / 2 + 3, depth / 2 - 3)];
+      const q: Point = [
+        this.rng.range(-width / 2 + 3, width / 2 - 3),
+        this.rng.range(-depth / 2 + 3, depth / 2 - 3),
+      ];
       const { platform } = this.world.terrain;
       const slack = tries > 60 ? 0.5 : 1;
       if (hypot(q[0] - platform.x, q[1] - platform.z) < 5 * slack) continue;
@@ -114,7 +133,10 @@ export class Lab {
    * the signal is never shown. The copy removes chance visits, crowding and position effects. Averaged over `spots`
    * unfamiliar places. The world itself is left as it was before the test.
    */
-  probe(spec: SignalSpec, { seconds = 30, spots = 3, tag }: { seconds?: number; spots?: number; tag?: number } = {}): number {
+  probe(
+    spec: SignalSpec,
+    { seconds = 30, spots = 3, tag }: { seconds?: number; spots?: number; tag?: number } = {},
+  ): number {
     const original = this.world;
     let sum = 0;
     for (let s = 0; s < spots; s++) {
@@ -134,7 +156,15 @@ export class Lab {
    * signal while it shows. Otherwise its period and place are drawn at random, independently of the signal, so both
    * groups see the same signals and the same amount of food and differ only in contingency (Rescorla 1967).
    */
-  train(spec: SignalSpec, { paired, trials = 12, on = 25, decoy }: { paired: boolean; trials?: number; on?: number; decoy?: SignalSpec }): void {
+  train(
+    spec: SignalSpec,
+    {
+      paired,
+      trials = 12,
+      on = 25,
+      decoy,
+    }: { paired: boolean; trials?: number; on?: number; decoy?: SignalSpec },
+  ): void {
     for (let t = 0; t < trials; t++) {
       const at = this.spot();
       const elsewhere = this.spot([at], 6);

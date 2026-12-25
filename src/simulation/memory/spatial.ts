@@ -9,8 +9,10 @@ export function rememberPlace(p: Population, i: number, amount: number, rng: Rng
   const x = p.x[i];
   const z = p.z[i];
   let slot = p.places[o + 2] <= p.places[o + 5] ? 0 : 3;
-  for (let s = 0; s < 6; s += 3) if (p.places[o + s + 2] > 0.01 && hypot(p.places[o + s] - x, p.places[o + s + 1] - z) < 3) slot = s;
-  const known = p.places[o + slot + 2] > 0.01 && hypot(p.places[o + slot] - x, p.places[o + slot + 1] - z) < 3;
+  for (let s = 0; s < 6; s += 3)
+    if (p.places[o + s + 2] > 0.01 && hypot(p.places[o + s] - x, p.places[o + s + 1] - z) < 3) slot = s;
+  const known =
+    p.places[o + slot + 2] > 0.01 && hypot(p.places[o + slot] - x, p.places[o + slot + 1] - z) < 3;
   if (!known) {
     p.places[o + slot] = x + rng.normal() * 0.6;
     p.places[o + slot + 1] = z + rng.normal() * 0.6;

@@ -56,10 +56,28 @@ export const OUTPUTS = ['turn', 'walk', 'fly', 'feed', 'rest', 'groom'] as const
 export const NO = OUTPUTS.length;
 
 /** Signals an agent can produce, and the internal context that can drive each one. */
-export const EMISSIONS = ['chemical A', 'chemical B', 'chemical C', 'one pulse', 'two pulses', 'three pulses', 'four pulses', 'tile press'] as const;
+export const EMISSIONS = [
+  'chemical A',
+  'chemical B',
+  'chemical C',
+  'one pulse',
+  'two pulses',
+  'three pulses',
+  'four pulses',
+  'tile press',
+] as const;
 export const NS = EMISSIONS.length;
 export const PRESS = 7;
-export const CONTEXTS = ['always', 'hungry', 'feeding', 'attending to value', 'attending to novelty', 'in company', 'just heard a signal', 'on the platform'] as const;
+export const CONTEXTS = [
+  'always',
+  'hungry',
+  'feeding',
+  'attending to value',
+  'attending to novelty',
+  'in company',
+  'just heard a signal',
+  'on the platform',
+] as const;
 export const NC = CONTEXTS.length;
 
 /**
@@ -131,7 +149,8 @@ const clampGene = (g: number, v: number) => Math.min(GENES[g][3], Math.max(GENES
 export function founderGenome(hidden: number, rng: Rng): Float32Array {
   const out = new Float32Array(genomeSize(hidden));
   let o = 0;
-  for (let g = 0; g < NG; g++) out[o++] = clampGene(g, g === G.tint ? rng.next() : GENES[g][1] * Math.exp(rng.normal() * 0.18));
+  for (let g = 0; g < NG; g++)
+    out[o++] = clampGene(g, g === G.tint ? rng.next() : GENES[g][1] * Math.exp(rng.normal() * 0.18));
   const skip = o;
   REFLEXES.forEach(([to, from, weight]) => {
     out[skip + to * NI + from] = weight;
@@ -141,7 +160,8 @@ export function founderGenome(hidden: number, rng: Rng): Float32Array {
   for (let k = 0; k < hidden * hidden; k++) out[o++] = rng.normal() * 0.3;
   for (let k = 0; k < hidden * NO; k++) out[o++] = rng.normal() * 0.12;
   // Signalling starts as rare, individually biased babbling with no link to any circumstance.
-  for (let c = 0; c < NC; c++) for (let s = 0; s < NS; s++) out[o++] = c === 0 ? -5 + rng.normal() * 0.5 : rng.normal() * 0.15;
+  for (let c = 0; c < NC; c++)
+    for (let s = 0; s < NS; s++) out[o++] = c === 0 ? -5 + rng.normal() * 0.5 : rng.normal() * 0.15;
   return out;
 }
 

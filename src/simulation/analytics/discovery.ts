@@ -9,7 +9,17 @@ import { assess, lifts, shareElsewhere, STATES, type Rosetta } from './rosetta';
 import { clusters, type Society } from './society';
 import { jsDivergence, mean } from './stats';
 
-export type DiscoveryKind = 'association' | 'agent-signal' | 'group-movement' | 'social-learning' | 'tradition' | 'divergence' | 'reciprocal' | 'combination' | 'transmission' | 'gathering';
+export type DiscoveryKind =
+  | 'association'
+  | 'agent-signal'
+  | 'group-movement'
+  | 'social-learning'
+  | 'tradition'
+  | 'divergence'
+  | 'reciprocal'
+  | 'combination'
+  | 'transmission'
+  | 'gathering';
 
 export interface Discovery {
   number: number;
@@ -87,7 +97,8 @@ export class DiscoveryEngine {
     } else if (e.type === 'command' && e.command.do === 'fruit') {
       const { platform } = w.terrain;
       const last = data.presses[data.presses.length - 1];
-      if (last && w.time - last.t < 15 && hypot(e.command.x - platform.x, e.command.z - platform.z) < 6) data.answers.push({ t: w.time, tile: last.tile });
+      if (last && w.time - last.t < 15 && hypot(e.command.x - platform.x, e.command.z - platform.z) < 6)
+        data.answers.push({ t: w.time, tile: last.tile });
     } else if (e.type === 'command' && e.command.do === 'barrier') {
       if (e.command.kind !== 'none') {
         if (data.barrierSince < 0) data.barrierSince = w.time;
@@ -181,14 +192,31 @@ export class DiscoveryEngine {
       }
 
       if (h.lastPaired < 0) {
-        const parts = human.filter((o) => o !== h && o.lastPaired >= 0 && (o.spec.shape === h.spec.shape || Math.abs(o.spec.hue - h.spec.hue) < 25 || (o.spec.flashes && o.spec.flashes === h.spec.flashes)));
+        const parts = human.filter(
+          (o) =>
+            o !== h &&
+            o.lastPaired >= 0 &&
+            (o.spec.shape === h.spec.shape ||
+              Math.abs(o.spec.hue - h.spec.hue) < 25 ||
+              (o.spec.flashes && o.spec.flashes === h.spec.flashes)),
+        );
         const best = Math.max(0, ...parts.map((o) => assess(o, human)).map((q) => q.response - q.baseline));
-        const never = human.filter((o) => o !== h && o.lastPaired < 0 && !parts.includes(o)).map((o) => assess(o, human)).filter((q) => q.probes >= 5);
-        if (parts.length >= 2 && a.probes >= 5 && a.p < 0.05 && never.length && a.response - a.baseline > Math.max(best, ...never.map((q) => q.response - q.baseline)) + 0.05) {
+        const never = human
+          .filter((o) => o !== h && o.lastPaired < 0 && !parts.includes(o))
+          .map((o) => assess(o, human))
+          .filter((q) => q.probes >= 5);
+        if (
+          parts.length >= 2 &&
+          a.probes >= 5 &&
+          a.p < 0.05 &&
+          never.length &&
+          a.response - a.baseline > Math.max(best, ...never.map((q) => q.response - q.baseline)) + 0.05
+        ) {
           this.report({
             kind: 'combination',
             title: `Response to an unfamiliar combination: ${h.name.toLowerCase()}`,
-            summary: 'A signal never paired with food draws more approach than either of the trained signals it combines.',
+            summary:
+              'A signal never paired with food draws more approach than either of the trained signals it combines.',
             evidence: [
               ['Approach above sham', pct(a.response - a.baseline)],
               ['Best trained part', pct(best)],
@@ -227,7 +255,8 @@ export class DiscoveryEngine {
           this.report({
             kind: 'social-learning',
             title: `Possible social learning of ${h.name.toLowerCase()}`,
-            summary: 'Agents that never ate beside this signal, but have seen others eat, value it more than agents that have done neither.',
+            summary:
+              'Agents that never ate beside this signal, but have seen others eat, value it more than agents that have done neither.',
             evidence: [
               ['Extra value, observers', mean(watched).toFixed(3)],
               ['Extra value, non-observers', mean(unexposed).toFixed(3)],
@@ -236,7 +265,10 @@ export class DiscoveryEngine {
             ],
             p: q,
             test: 'Permutation test over agents',
-            alternatives: ['Agents that saw others eat may also have been nearer the signal, or be older.', 'Agents were not assigned to groups at random. The level 7 experiment does that.'],
+            alternatives: [
+              'Agents that saw others eat may also have been nearer the signal, or be older.',
+              'Agents were not assigned to groups at random. The level 7 experiment does that.',
+            ],
             experiment: 'social',
           });
         }
@@ -247,7 +279,8 @@ export class DiscoveryEngine {
           this.report({
             kind: 'tradition',
             title: `Possible tradition: ${h.name.toLowerCase()}`,
-            summary: 'Agents born after the last time this signal was paired with food value it, and do not value a signal that has never been shown.',
+            summary:
+              'Agents born after the last time this signal was paired with food value it, and do not value a signal that has never been shown.',
             evidence: [
               ['Born later and value it', pct(mean(later))],
               ['Same agents, unshown signal', pct(mean(laterControl))],
@@ -257,7 +290,10 @@ export class DiscoveryEngine {
             ],
             p: q,
             test: 'Permutation test over agents',
-            alternatives: ['The signal may resemble something edible that these agents did experience, such as fruit of a similar colour.', 'Learned preferences are not inherited in this model, but attraction to one hue can be learned from fruit.'],
+            alternatives: [
+              'The signal may resemble something edible that these agents did experience, such as fruit of a similar colour.',
+              'Learned preferences are not inherited in this model, but attraction to one hue can be learned from fruit.',
+            ],
             experiment: 'culture',
           });
         }
@@ -292,7 +328,10 @@ export class DiscoveryEngine {
         ],
         p: Math.exp(-0.5 * deflated * deflated) / 2,
         test: 'Normal approximation, one observation per agent',
-        alternatives: ['Signals are copied and reinforced during meals by design, so use while feeding is the easiest pattern to reach.', 'Regular use in one state is a cue. It does not show an intention to inform.'],
+        alternatives: [
+          'Signals are copied and reinforced during meals by design, so use while feeding is the easiest pattern to reach.',
+          'Regular use in one state is a cue. It does not show an intention to inform.',
+        ],
         experiment: 'reciprocal',
       });
     });
@@ -339,16 +378,28 @@ export class DiscoveryEngine {
             ],
             p: q,
             test: 'Permutation of agents between sides',
-            alternatives: ['Inherited signalling biases drift too. Repeat with social learning off to separate culture from ancestry.'],
+            alternatives: [
+              'Inherited signalling biases drift too. Repeat with social learning off to separate culture from ancestry.',
+            ],
             experiment: 'culture',
           });
         }
       }
     }
     if (data.reunion && w.time - data.reunion.t > w.cfg.dayLength) {
-      const share = (v: number[], k: number) => v[k] / Math.max(1, v.reduce((s, q) => s + q, 0));
+      const share = (v: number[], k: number) =>
+        v[k] /
+        Math.max(
+          1,
+          v.reduce((s, q) => s + q, 0),
+        );
       const { reunion } = data;
-      ([[reunion.east, reunion.west, west, 'eastern', 'western'], [reunion.west, reunion.east, east, 'western', 'eastern']] as const).forEach(([from, to, now, a, b]) => {
+      (
+        [
+          [reunion.east, reunion.west, west, 'eastern', 'western'],
+          [reunion.west, reunion.east, east, 'western', 'eastern'],
+        ] as const
+      ).forEach(([from, to, now, a, b]) => {
         for (let k = 0; k < PRESS; k++) {
           const n = now.reduce((s, q) => s + q, 0);
           if (n < 100 || share(from, k) < 0.2 || share(to, k) > 0.08 || share(now, k) < 0.2) continue;
@@ -368,7 +419,10 @@ export class DiscoveryEngine {
             ],
             p: Math.exp(-0.5 * z * z) / 2,
             test: 'Normal approximation, at most 60 effective observations',
-            alternatives: ['Interbreeding can carry an inherited bias across. Compare a branch with social learning off.', 'The two populations may have changed in the same direction by chance.'],
+            alternatives: [
+              'Interbreeding can carry an inherited bias across. Compare a branch with social learning off.',
+              'The two populations may have changed in the same direction by chance.',
+            ],
             experiment: 'culture',
           });
         }
@@ -403,7 +457,10 @@ export class DiscoveryEngine {
       ],
       p: Math.exp(-0.5 * z * z) / 2,
       test: 'Two-proportion test over presses',
-      alternatives: ['Food near the tile brings agents there, and agents on a tile press it. The level 9 experiment uses a yoked control for this.', 'Repeating what paid is operant learning. It is not evidence of an intention to communicate.'],
+      alternatives: [
+        'Food near the tile brings agents there, and agents on a tile press it. The level 9 experiment uses a yoked control for this.',
+        'Repeating what paid is operant learning. It is not evidence of an intention to communicate.',
+      ],
       experiment: 'reciprocal',
     });
   }
@@ -419,7 +476,9 @@ export class DiscoveryEngine {
     const foodNear = w.fruit.some((f) => hypot(f.x - x, f.z - z) < f.r + 3) || w.signals.length > 0;
     const { platform } = w.terrain;
     if (foodNear || hypot(x - platform.x, z - platform.z) < 4 || heat[k] < 8 * m) return;
-    const here = [...w.pop.rows.slice(0, w.pop.count)].filter((i) => hypot(w.pop.x[i] - x, w.pop.z[i] - z) < 2.5).length;
+    const here = [...w.pop.rows.slice(0, w.pop.count)].filter(
+      (i) => hypot(w.pop.x[i] - x, w.pop.z[i] - z) < 2.5,
+    ).length;
     const expected = (w.pop.count * Math.PI * 2.5 ** 2) / (w.cfg.width * w.cfg.depth);
     if (here < 10 || here < 4 * expected) return;
     this.report({
@@ -433,7 +492,10 @@ export class DiscoveryEngine {
       ],
       p: Math.exp(-here * Math.log(here / expected) + here - expected),
       test: 'Poisson bound against even spacing',
-      alternatives: ['Food may have lain here recently, and agents return to remembered feeding places.', 'The ground may funnel walkers here.'],
+      alternatives: [
+        'Food may have lain here recently, and agents return to remembered feeding places.',
+        'The ground may funnel walkers here.',
+      ],
       experiment: 'social',
     });
   }
@@ -462,7 +524,8 @@ export class DiscoveryEngine {
       const observed = travel(v);
       if (observed < 5) return;
       let hits = 0;
-      for (let k = 0; k < SHUFFLES; k++) if (travel(Array.from(v, () => all[this.rng.int(all.length)])) >= observed) hits++;
+      for (let k = 0; k < SHUFFLES; k++)
+        if (travel(Array.from(v, () => all[this.rng.int(all.length)])) >= observed) hits++;
       const q = (hits + 1) / (SHUFFLES + 1);
       const food = w.fruit.some((f) => g.some((i) => hypot(f.x - p.x[i], f.z - p.z[i]) < f.r + 1));
       if (q >= ALPHA) return;
@@ -477,7 +540,12 @@ export class DiscoveryEngine {
         ],
         p: q,
         test: 'Journeys dealt at random to group members',
-        alternatives: [food ? 'Each agent may have followed the same smell on its own.' : 'Each agent may have responded to the same light, wall or odour on its own.', 'Travelling to one place produces a group on arrival.'],
+        alternatives: [
+          food
+            ? 'Each agent may have followed the same smell on its own.'
+            : 'Each agent may have responded to the same light, wall or odour on its own.',
+          'Travelling to one place produces a group on arrival.',
+        ],
         experiment: 'social',
       });
     });

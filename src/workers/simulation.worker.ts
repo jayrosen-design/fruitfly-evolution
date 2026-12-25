@@ -9,7 +9,15 @@ import { Laboratory } from '../simulation/laboratory';
 import { NF } from '../simulation/senses/features';
 import { World, type Command } from '../simulation/world';
 import { Lesson } from './lesson';
-import { FRAME, STRIDE, type Detail, type FromWorker, type Speed, type Topic, type ToWorker } from './protocol';
+import {
+  FRAME,
+  STRIDE,
+  type Detail,
+  type FromWorker,
+  type Speed,
+  type Topic,
+  type ToWorker,
+} from './protocol';
 
 /** One universe. It owns a laboratory, paces it against the clock and reports what the interface asked to see. */
 let lab: Laboratory;
@@ -26,7 +34,8 @@ let replay: { commands: { tick: number; command: Command }[]; until: number } | 
 let pulses: { x: number; z: number; signal: number }[] = [];
 const spare: ArrayBuffer[] = [];
 
-const send = (m: FromWorker, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(m, transfer);
+const send = (m: FromWorker, transfer: Transferable[] = []) =>
+  (self as unknown as Worker).postMessage(m, transfer);
 
 const FRAME_MS = 32;
 let lastFrame = 0;
@@ -64,7 +73,20 @@ function frame(): void {
   }
   const fields = overlay.fields ? w.fields.data.slice() : undefined;
   const tiles = Float32Array.from(w.tileLit, (t) => Math.max(0, t - w.time));
-  send({ type: 'frame', agents: a, tick: w.tick, time: w.time, light: w.light, tiles, signals: w.signals, fields, pulses }, fields ? [buffer, fields.buffer] : [buffer]);
+  send(
+    {
+      type: 'frame',
+      agents: a,
+      tick: w.tick,
+      time: w.time,
+      light: w.light,
+      tiles,
+      signals: w.signals,
+      fields,
+      pulses,
+    },
+    fields ? [buffer, fields.buffer] : [buffer],
+  );
   pulses = [];
 }
 
@@ -78,7 +100,18 @@ function things(): void {
 
 function status(): void {
   const w = lab.world;
-  const { learning, socialLearning, communication, autoFood, reproduction, mortality, barrier, memorySpan, foodPerDay, mutation } = w.cfg;
+  const {
+    learning,
+    socialLearning,
+    communication,
+    autoFood,
+    reproduction,
+    mortality,
+    barrier,
+    memorySpan,
+    foodPerDay,
+    mutation,
+  } = w.cfg;
   send({
     type: 'status',
     status: {
@@ -94,7 +127,18 @@ function status(): void {
       running,
       rate: meter.rate,
       load: meter.load,
-      cfg: { learning, socialLearning, communication, autoFood, reproduction, mortality, barrier, memorySpan, foodPerDay, mutation },
+      cfg: {
+        learning,
+        socialLearning,
+        communication,
+        autoFood,
+        reproduction,
+        mortality,
+        barrier,
+        memorySpan,
+        foodPerDay,
+        mutation,
+      },
       disturbances: w.disturbances,
       lesson: lesson?.state ?? null,
       replay: replay && { until: replay.until },
@@ -115,9 +159,42 @@ function details(): void {
     if (i < 0) {
       const none = new Float32Array(0);
       out.push({
-        id, alive: false, generation: ancestor?.generation ?? 0, parents: [ancestor?.a ?? 0, ancestor?.b ?? 0], children: [], age: ancestor ? ancestor.died - ancestor.born : 0,
-        energy: 0, fatigue: 0, health: 0, mode: 0, meals: 0, signals: 0, presses: 0, observed: 0, travelled: 0, genes: none, geneMeans, input: none, hidden: none, output: none,
-        features: none, active: new Uint8Array(0), short: none, long: none, dopamine: 0, reward: 0, value: 0, novelty: 0, fixKind: 0, fixRef: 0, drive: 0, signalLearned: none, log: [],
+        id,
+        alive: false,
+        generation: ancestor?.generation ?? 0,
+        parents: [ancestor?.a ?? 0, ancestor?.b ?? 0],
+        children: [],
+        age: ancestor ? ancestor.died - ancestor.born : 0,
+        energy: 0,
+        fatigue: 0,
+        health: 0,
+        mode: 0,
+        meals: 0,
+        signals: 0,
+        presses: 0,
+        observed: 0,
+        travelled: 0,
+        genes: none,
+        geneMeans,
+        input: none,
+        hidden: none,
+        output: none,
+        features: none,
+        active: new Uint8Array(0),
+        short: none,
+        long: none,
+        dopamine: 0,
+        reward: 0,
+        value: 0,
+        novelty: 0,
+        fixKind: 0,
+        fixRef: 0,
+        drive: 0,
+        signalLearned: none,
+        skip: none,
+        into: none,
+        out: none,
+        log: [],
       });
       return;
     }
@@ -157,6 +234,9 @@ function details(): void {
       fixRef: p.fixRef[i],
       drive: p.goalU[i],
       signalLearned: cut(p.signalLearned, NC * NS),
+      skip: cut(p.wSkip, NI * NO),
+      into: cut(p.wIn, NI * p.H),
+      out: cut(p.wOut, p.H * NO),
       log: Array.from({ length: n }, (_, k) => {
         const o = (i * LOG_LENGTH + ((total - n + k) % LOG_LENGTH)) * 3;
         return [p.log[o], p.log[o + 1], p.log[o + 2]] as [number, number, number];
@@ -175,9 +255,19 @@ function report(): void {
       values[p.rows[n]] = v;
     });
   }
-  const heat = () => ({ heat: Float32Array.from(society.data.heat), heatSize: [society.nx, society.nz] as [number, number] });
+  const heat = () => ({
+    heat: Float32Array.from(society.data.heat),
+    heatSize: [society.nx, society.nz] as [number, number],
+  });
   topics.forEach((topic) => {
-    if (topic === 'rosetta') send({ type: 'topic', topic, data: rosetta.data, knowledge: rosetta.knowledge(), bits: rosetta.informationBits() });
+    if (topic === 'rosetta')
+      send({
+        type: 'topic',
+        topic,
+        data: rosetta.data,
+        knowledge: rosetta.knowledge(),
+        bits: rosetta.informationBits(),
+      });
     if (topic === 'society') {
       const roles = describeRoles(w, society);
       const { contacts, messages } = society.save();
@@ -188,18 +278,43 @@ function report(): void {
       });
       const { barrierSince, reunion } = lab.discoveries.data;
       send({
-        type: 'topic', topic, contacts: strongest(contacts), messages: strongest(messages), roles, groups: clusters(w).map((g) => g.map((i) => p.id[i])), ...heat(),
-        repertoires: living, reunited: !!reunion, separatedFor: barrierSince >= 0 ? w.time - barrierSince : 0,
+        type: 'topic',
+        topic,
+        contacts: strongest(contacts),
+        messages: strongest(messages),
+        roles,
+        groups: clusters(w).map((g) => g.map((i) => p.id[i])),
+        ...heat(),
+        repertoires: living,
+        reunited: !!reunion,
+        separatedFor: barrierSince >= 0 ? w.time - barrierSince : 0,
       });
     }
     if (topic === 'individuals') {
       const list = [...p.rows.slice(0, p.count)].map((i) => ({
-        id: p.id[i], age: p.age[i], generation: p.generation[i], energy: p.energy[i], meals: p.meals[i], signals: p.signals[i],
-        presses: p.presses[i], observed: p.observed[i], travelled: p.travelled[i], mode: p.mode[i], side: p.homeSide[i],
+        id: p.id[i],
+        age: p.age[i],
+        generation: p.generation[i],
+        energy: p.energy[i],
+        meals: p.meals[i],
+        signals: p.signals[i],
+        presses: p.presses[i],
+        observed: p.observed[i],
+        travelled: p.travelled[i],
+        mode: p.mode[i],
+        side: p.homeSide[i],
       }));
       send({ type: 'topic', topic, list, roles: describeRoles(w, society) });
     }
-    if (topic === 'history') send({ type: 'topic', topic, history: society.data.history, ancestry: society.data.ancestry.slice(-1500), deathAges: society.data.deathAges, ...heat() });
+    if (topic === 'history')
+      send({
+        type: 'topic',
+        topic,
+        history: society.data.history,
+        ancestry: society.data.ancestry.slice(-1500),
+        deathAges: society.data.deathAges,
+        ...heat(),
+      });
   });
 }
 
@@ -213,7 +328,9 @@ function announce(discovery: Discovery): void {
     {
       type: 'discovery',
       discovery,
-      replay: data ? { data, commands: w.commandLog.filter((c) => c.tick >= from.tick), until: w.tick } : null,
+      replay: data
+        ? { data, commands: w.commandLog.filter((c) => c.tick >= from.tick), until: w.tick }
+        : null,
     },
     data ? [data] : [],
   );
@@ -224,7 +341,8 @@ function attach(next: Laboratory): void {
   const { world: w } = lab;
   w.on((e) => {
     if (e.type === 'signal' && pulses.length < 64) pulses.push({ x: e.x, z: e.z, signal: e.signal });
-    else if (e.type === 'command' && e.command.do === 'pulse') pulses.push({ x: e.command.x, z: e.command.z, signal: 2 + e.command.pulses });
+    else if (e.type === 'command' && e.command.do === 'pulse')
+      pulses.push({ x: e.command.x, z: e.command.z, signal: 2 + e.command.pulses });
   });
   const { landmarks, platform, base, nx, nz } = w.terrain;
   send({ type: 'scene', scene: { cfg: w.cfg, landmarks, platform, base, nx, nz, wiring: w.kenyon.from } });
@@ -366,7 +484,9 @@ function handle(m: ToWorker): void {
     }
     case 'save': {
       const data = lab.save();
-      send({ type: 'saved', ticket: m.ticket, data, day: lab.world.day, population: lab.world.pop.count }, [data]);
+      send({ type: 'saved', ticket: m.ticket, data, day: lab.world.day, population: lab.world.pop.count }, [
+        data,
+      ]);
       break;
     }
     default:
@@ -381,4 +501,3 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     send({ type: 'error', message: error instanceof Error ? error.message : String(error) });
   }
 };
-

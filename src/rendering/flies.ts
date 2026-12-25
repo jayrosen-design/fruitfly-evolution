@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { wing } from './textures';
 
-/** Drawn length in centimetres. A real fruit fly is about 0.25 cm, so they are shown at twice life size. */
-export const FLY_LENGTH = 0.55;
+/** Drawn length in centimetres. A real fruit fly is about 0.25 cm, so they are shown at three times life size. */
+export const FLY_LENGTH = 0.8;
 
 type V3 = [number, number, number];
 const THORAX: V3 = [0.7, 0.42, 0.18];
@@ -13,7 +13,13 @@ const EYE: V3 = [0.62, 0.05, 0.03];
 const LEG: V3 = [0.58, 0.36, 0.17];
 
 /** Give a shape its colour, its moving part and the hinge that part turns on. */
-function part(g: THREE.BufferGeometry, id: number, hinge: V3, gloss: number, colour: (p: THREE.Vector3) => V3): THREE.BufferGeometry {
+function part(
+  g: THREE.BufferGeometry,
+  id: number,
+  hinge: V3,
+  gloss: number,
+  colour: (p: THREE.Vector3) => V3,
+): THREE.BufferGeometry {
   const pos = g.getAttribute('position');
   const n = pos.count;
   const c = new Float32Array(n * 3);
@@ -67,15 +73,23 @@ function body(detail: number): THREE.BufferGeometry {
       return banded ? BAND : p.y < 0.12 ? [0.86, 0.7, 0.45] : ABDOMEN;
     }),
     part(ellipsoid([0.215, 0.205, 0], [0.085, 0.1, 0.115], detail), 0, o, 0.4, () => [0.66, 0.42, 0.2]),
-    ...[-1, 1].map((s) => part(ellipsoid([0.225, 0.22, s * 0.082], [0.07, 0.092, 0.058], detail), 9, o, 0.95, () => EYE)),
+    ...[-1, 1].map((s) =>
+      part(ellipsoid([0.225, 0.22, s * 0.082], [0.07, 0.092, 0.058], detail), 9, o, 0.95, () => EYE),
+    ),
   ];
   if (detail > 6) {
     parts.push(
       part(ellipsoid([-0.115, 0.25, 0], [0.05, 0.03, 0.055], 5), 0, o, 0.45, () => THORAX),
-      part(limb([0.27, 0.15, 0], [0.285, 0.07, 0], 0.024, 0.016, 6), 8, [0.27, 0.15, 0], 0.4, () => [0.5, 0.3, 0.15]),
-      part(ellipsoid([0.29, 0.062, 0], [0.032, 0.014, 0.026], 5), 8, [0.27, 0.15, 0], 0.4, () => [0.42, 0.24, 0.12]),
+      part(limb([0.27, 0.15, 0], [0.285, 0.07, 0], 0.024, 0.016, 6), 8, [0.27, 0.15, 0], 0.4, () => [
+        0.5, 0.3, 0.15,
+      ]),
+      part(ellipsoid([0.29, 0.062, 0], [0.032, 0.014, 0.026], 5), 8, [0.27, 0.15, 0], 0.4, () => [
+        0.42, 0.24, 0.12,
+      ]),
       ...[-1, 1].flatMap((s) => [
-        part(limb([0.29, 0.235, s * 0.022], [0.33, 0.215, s * 0.035], 0.012, 0.015, 5), 0, o, 0.4, () => [0.62, 0.38, 0.16]),
+        part(limb([0.29, 0.235, s * 0.022], [0.33, 0.215, s * 0.035], 0.012, 0.015, 5), 0, o, 0.4, () => [
+          0.62, 0.38, 0.16,
+        ]),
         part(limb([0.325, 0.22, s * 0.034], [0.385, 0.26, s * 0.07], 0.004, 0.001, 3), 0, o, 0.3, () => BAND),
         part(ellipsoid([-0.04, 0.19, s * 0.14], [0.014, 0.012, 0.022], 4), 0, o, 0.4, () => [0.9, 0.82, 0.6]),
       ]),
@@ -188,12 +202,21 @@ vec3 pose(vec3 p) {
   return q + vec3(-0.02, 0.305 + 0.006 * side * (1.0 - fly) - 0.035 * iState.z, 0.062 * side);
 }`;
 
-function hook(material: THREE.Material, move: string, clock: { value: number }, fragment: (s: string) => string, varyings = ''): void {
+function hook(
+  material: THREE.Material,
+  move: string,
+  clock: { value: number },
+  fragment: (s: string) => string,
+  varyings = '',
+): void {
   material.onBeforeCompile = (s) => {
     s.uniforms.uTime = clock;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${COMMON}\n${varyings}\n${move}`)
-      .replace('#include <beginnormal_vertex>', `vec3 posed = pose(position);\nvec3 objectNormal = place(pose(position + normal * 0.004) - posed);\nobjectNormal = normalize(objectNormal + 1e-6);`)
+      .replace(
+        '#include <beginnormal_vertex>',
+        `vec3 posed = pose(position);\nvec3 objectNormal = place(pose(position + normal * 0.004) - posed);\nobjectNormal = normalize(objectNormal + 1e-6);`,
+      )
       .replace('#include <begin_vertex>', `vec3 transformed = place(posed) * iPos.w + iPos.xyz;\nLOCAL`);
     s.fragmentShader = fragment(s.fragmentShader);
   };
@@ -209,7 +232,10 @@ class Swarm {
   count = 0;
 
   constructor(cap: number, geometry: THREE.BufferGeometry[], materials: THREE.Material[]) {
-    const make = () => new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
+    const make = () =>
+      new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(
+        THREE.DynamicDrawUsage,
+      ) as THREE.InstancedBufferAttribute;
     this.pos = make();
     this.rot = make();
     this.state = make();
@@ -264,44 +290,78 @@ export class Flies {
   private readonly near: Swarm;
   private readonly far: Swarm;
 
-  constructor(cap: number, private readonly nearCap: number) {
+  constructor(
+    cap: number,
+    private readonly nearCap: number,
+  ) {
     const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0 });
-    hook(bodyMaterial, `${BODY_MOVE}`, this.clock, (s) =>
-      s
-        .replace('#include <common>', '#include <common>\nvarying float vGloss; varying vec3 vLocal; varying vec2 vTint;')
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          diffuseColor.rgb *= mix(vec3(0.62, 0.55, 0.5), vec3(1.2, 1.08, 0.86), vTint.x) * vTint.y;`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.72, 0.16, vGloss);')
-        // Facets: a fine hexagonal sparkle over the compound eyes.
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    hook(
+      bodyMaterial,
+      `${BODY_MOVE}`,
+      this.clock,
+      (s) =>
+        s
+          .replace(
+            '#include <common>',
+            '#include <common>\nvarying float vGloss; varying vec3 vLocal; varying vec2 vTint;',
+          )
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+          diffuseColor.rgb *= mix(vec3(0.4, 0.33, 0.29), vec3(0.86, 0.72, 0.55), vTint.x) * vTint.y;`,
+          )
+          .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.72, 0.16, vGloss);')
+          // Facets: a fine hexagonal sparkle over the compound eyes.
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
           if (vGloss > 0.9) {
             vec2 h = vLocal.xy * 95.0; vec2 a = mod(h, vec2(1.0, 1.732)) - vec2(0.5, 0.866); vec2 b = mod(h - vec2(0.5, 0.866), vec2(1.0, 1.732)) - vec2(0.5, 0.866);
             float d = min(length(a), length(b));
             diffuseColor.rgb *= 0.72 + 0.5 * smoothstep(0.5, 0.2, d);
-          }`),
-    'attribute float aGloss; varying float vGloss; varying vec3 vLocal; varying vec2 vTint;');
+          }`,
+          ),
+      'attribute float aGloss; varying float vGloss; varying vec3 vLocal; varying vec2 vTint;',
+    );
     const wingMap = wing();
-    const wingMaterial = new THREE.MeshStandardMaterial({ map: wingMap, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.22, metalness: 0, envMapIntensity: 1.6 });
-    hook(wingMaterial, WING_MOVE, this.clock, (s) =>
-      s
-        .replace('#include <common>', '#include <common>\nvarying float vBlur;')
-        .replace('#include <opaque_fragment>', `
+    const wingMaterial = new THREE.MeshStandardMaterial({
+      map: wingMap,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      roughness: 0.22,
+      metalness: 0,
+      envMapIntensity: 1.6,
+    });
+    hook(
+      wingMaterial,
+      WING_MOVE,
+      this.clock,
+      (s) =>
+        s.replace('#include <common>', '#include <common>\nvarying float vBlur;').replace(
+          '#include <opaque_fragment>',
+          `
           float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
           // Thin-film interference: path length grows toward the tip and with viewing angle.
           float path = 1.15 + 0.9 * vMapUv.x + 0.45 * sin(vMapUv.y * 7.0);
           vec3 film = 0.5 + 0.5 * cos(6.2832 * (path * (0.6 + 0.4 * facing) * vec3(1.0, 1.22, 1.5) + vec3(0.0, 0.33, 0.62)));
           float rim = pow(1.0 - facing, 2.0);
-          outgoingLight += film * (0.1 + 0.55 * rim) * dot(outgoingLight + 0.02, vec3(0.8)) * 1.4;
-          diffuseColor.a = clamp(diffuseColor.a * (0.72 + 0.6 * rim) * mix(1.0, 0.3, vBlur), 0.0, 0.92);
-          #include <opaque_fragment>`),
-    'varying float vBlur;');
+          outgoingLight = outgoingLight * 0.55 + film * (0.03 + 0.5 * rim) * dot(outgoingLight + 0.02, vec3(0.7));
+          diffuseColor.a = clamp(diffuseColor.a * (0.62 + 0.5 * rim) * mix(1.0, 0.3, vBlur), 0.0, 0.92);
+          #include <opaque_fragment>`,
+        ),
+      'varying float vBlur;',
+    );
     this.near = new Swarm(nearCap, [body(10), wings(6)], [bodyMaterial, wingMaterial]);
     this.far = new Swarm(cap, [body(4), wings(1)], [bodyMaterial, wingMaterial]);
     [bodyMaterial, wingMaterial].forEach((m, k) => {
       const inner = m.onBeforeCompile;
       m.onBeforeCompile = (s, r) => {
         inner.call(m, s, r);
-        s.vertexShader = s.vertexShader.replace('LOCAL', k ? 'vBlur = max(iState.x, iState.w);' : 'vGloss = aGloss; vLocal = position; vTint = iLook.xy;');
+        s.vertexShader = s.vertexShader.replace(
+          'LOCAL',
+          k ? 'vBlur = max(iState.x, iState.w);' : 'vGloss = aGloss; vLocal = position; vTint = iLook.xy;',
+        );
       };
     });
     [this.near, this.far].forEach((s) =>

@@ -14,7 +14,11 @@ export class KenyonLayer {
   readonly weight: Float32Array;
   private readonly drive: Float32Array;
 
-  constructor(readonly K: number, readonly k: number, seed: number) {
+  constructor(
+    readonly K: number,
+    readonly k: number,
+    seed: number,
+  ) {
     const rng = new Rng(seed ^ 0x7a3c);
     this.from = new Uint8Array(K * CLAWS);
     this.weight = new Float32Array(K * CLAWS);

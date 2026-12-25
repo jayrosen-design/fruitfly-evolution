@@ -33,7 +33,8 @@ export function maybeSignal(w: World, i: number): void {
       continue;
     }
     let v = 0;
-    for (let c = 0; c < NC; c++) if (context[c]) v += context[c] * (p.signalInnate[o + c * NS + s] + p.signalLearned[o + c * NS + s]);
+    for (let c = 0; c < NC; c++)
+      if (context[c]) v += context[c] * (p.signalInnate[o + c * NS + s] + p.signalLearned[o + c * NS + s]);
     // Pressing is available only on a tile, so it starts more likely there than free signals are anywhere.
     logit[s] = Math.exp(Math.min(6, s === PRESS ? v + 2 : v));
     total += logit[s];
@@ -71,7 +72,15 @@ export function maybeSignal(w: World, i: number): void {
 }
 
 /** Pulses spread through air and surface. Side of the barrier matters; line of sight does not. */
-export function vibrate(w: World, x: number, z: number, pulses: number, range: number, strength: number, from: number): void {
+export function vibrate(
+  w: World,
+  x: number,
+  z: number,
+  pulses: number,
+  range: number,
+  strength: number,
+  from: number,
+): void {
   const p = w.pop;
   const m = w.hash.near(p, x, z, range, listeners);
   for (let q = 0; q < m; q++) {
@@ -90,7 +99,13 @@ export function vibrate(w: World, x: number, z: number, pulses: number, range: n
 }
 
 /** Reinforce whichever recent signals this agent produced, and copy those it heard, while it is being rewarded. */
-export function reinforceSignals(p: Population, i: number, reward: number, dt: number, social: boolean): void {
+export function reinforceSignals(
+  p: Population,
+  i: number,
+  reward: number,
+  dt: number,
+  social: boolean,
+): void {
   const o = i * NC * NS;
   const g = i * NG;
   const surprise = reward - p.rewardMean[i];

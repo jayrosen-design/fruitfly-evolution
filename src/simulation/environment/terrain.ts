@@ -64,7 +64,15 @@ export class Terrain {
               Math.hypot(x - this.platform.x, z - this.platform.z) > r + PLATFORM.half * 1.5 + 0.6 &&
               this.landmarks.every((o) => Math.hypot(x - o.x, z - o.z) > r + o.r + 0.5);
             if (!clear) continue;
-            this.landmarks.push({ kind, x, z, r, h: r * k * rng.range(0.85, 1.2), turn: rng.next() * 6.283, tint: rng.next() });
+            this.landmarks.push({
+              kind,
+              x,
+              z,
+              r,
+              h: r * k * rng.range(0.85, 1.2),
+              turn: rng.next() * 6.283,
+              tint: rng.next(),
+            });
             break;
           }
         }
@@ -93,10 +101,11 @@ export class Terrain {
       if (o.kind !== 'mushroom') this.dome(this.fixed, o.x, o.z, o.r, o.h);
       else this.dome(this.fixed, o.x, o.z, o.r, o.h * 0.35, o.h * 0.72);
     });
-    if (cfg.platform) this.each(p.x, p.z, PLATFORM.half * 1.42, (k, x, z) => {
-      const m = Math.max(Math.abs(x - p.x), Math.abs(z - p.z));
-      if (m <= PLATFORM.half) this.fixed[k] = Math.max(this.fixed[k], p.y);
-    });
+    if (cfg.platform)
+      this.each(p.x, p.z, PLATFORM.half * 1.42, (k, x, z) => {
+        const m = Math.max(Math.abs(x - p.x), Math.abs(z - p.z));
+        if (m <= PLATFORM.half) this.fixed[k] = Math.max(this.fixed[k], p.y);
+      });
     this.surface.set(this.fixed);
   }
 
@@ -106,7 +115,8 @@ export class Terrain {
     const i1 = Math.min(this.nx - 1, Math.ceil((x + r + w / 2) / CELL));
     const j0 = Math.max(0, Math.floor((z - r + d / 2) / CELL));
     const j1 = Math.min(this.nz - 1, Math.ceil((z + r + d / 2) / CELL));
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) fn(j * this.nx + i, i * CELL - w / 2, j * CELL - d / 2);
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) fn(j * this.nx + i, i * CELL - w / 2, j * CELL - d / 2);
   }
 
   /** Raise a rounded mound of height `h`, standing `lift` above the ground at its centre. */
@@ -131,7 +141,10 @@ export class Terrain {
     const u = fx - i;
     const v = fz - j;
     const k = j * this.nx + i;
-    return (grid[k] * (1 - u) + grid[k + 1] * u) * (1 - v) + (grid[k + this.nx] * (1 - u) + grid[k + this.nx + 1] * u) * v;
+    return (
+      (grid[k] * (1 - u) + grid[k + 1] * u) * (1 - v) +
+      (grid[k + this.nx] * (1 - u) + grid[k + this.nx + 1] * u) * v
+    );
   }
 
   height(x: number, z: number): number {
@@ -139,7 +152,10 @@ export class Terrain {
   }
 
   tilePosition(i: number): [number, number] {
-    return [this.platform.x + ((i % 3) - 1) * PLATFORM.pitch, this.platform.z + (Math.floor(i / 3) - 1) * PLATFORM.pitch];
+    return [
+      this.platform.x + ((i % 3) - 1) * PLATFORM.pitch,
+      this.platform.z + (Math.floor(i / 3) - 1) * PLATFORM.pitch,
+    ];
   }
 
   /** Tile under a point, or -1. */

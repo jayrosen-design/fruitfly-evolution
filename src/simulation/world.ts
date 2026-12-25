@@ -4,7 +4,15 @@ import { maybeSignal, reinforceSignals, smellSignals, vibrate } from './communic
 import type { HumanSignal, SignalSpec } from './communication/signals';
 import type { BarrierKind, SimConfig } from './config';
 import { ChemicalFields } from './environment/fields';
-import { FRUIT_KINDS, fruitRadius, odour, ripeness, taste, type Fruit, type FruitKind } from './environment/fruit';
+import {
+  FRUIT_KINDS,
+  fruitRadius,
+  odour,
+  ripeness,
+  taste,
+  type Fruit,
+  type FruitKind,
+} from './environment/fruit';
 import { Terrain } from './environment/terrain';
 import { founderGenome, G, inherit, NC, NG, NI, NS } from './evolution/genome';
 import { consolidate, reinforce } from './learning/plasticity';
@@ -27,7 +35,11 @@ export type Command =
   | { do: 'pulse'; pulses: number; x: number; z: number }
   | { do: 'barrier'; kind: BarrierKind }
   | { do: 'disturb'; kind: Disturbance }
-  | { do: 'set'; key: 'learning' | 'socialLearning' | 'communication' | 'autoFood' | 'reproduction' | 'mortality'; value: boolean }
+  | {
+      do: 'set';
+      key: 'learning' | 'socialLearning' | 'communication' | 'autoFood' | 'reproduction' | 'mortality';
+      value: boolean;
+    }
   | { do: 'tune'; key: 'memorySpan' | 'foodPerDay' | 'mutation'; value: number };
 
 export type SimEvent =
@@ -97,7 +109,8 @@ export class World {
     this.updateClimate();
     if (!populate) return;
     for (let n = 0; n < cfg.founders; n++) this.addFounder();
-    if (cfg.autoFood) for (let n = 0; n < Math.round(cfg.foodPerDay / 20); n++) this.growFruit(this.envRng.range(0.1, 0.6));
+    if (cfg.autoFood)
+      for (let n = 0; n < Math.round(cfg.foodPerDay / 20); n++) this.growFruit(this.envRng.range(0.1, 0.6));
     this.hash.rebuild(this.pop);
   }
 
@@ -180,13 +193,15 @@ export class World {
       if (rng.next() < (5 / life) * (p.age[i] / life) ** 4) return this.die(i, 'age');
     }
     if (!cfg.reproduction || p.energy[i] < 0.85 || p.age[i] < 1.2 * cfg.dayLength) return undefined;
-    if (this.time - p.lastBrood[i] < 0.9 * cfg.dayLength || p.count + this.eggs.length >= cfg.maxAgents) return undefined;
+    if (this.time - p.lastBrood[i] < 0.9 * cfg.dayLength || p.count + this.eggs.length >= cfg.maxAgents)
+      return undefined;
     if (rng.next() > 0.03) return undefined;
     const m = this.hash.near(p, p.x[i], p.z[i], 3, close);
     let mate = -1;
     for (let q = 0; q < m; q++) {
       const j = close[q];
-      if (j !== i && p.age[j] > 1.2 * cfg.dayLength && p.energy[j] > 0.5 && (mate < 0 || rng.next() < 0.4)) mate = j;
+      if (j !== i && p.age[j] > 1.2 * cfg.dayLength && p.energy[j] > 0.5 && (mate < 0 || rng.next() < 0.4))
+        mate = j;
     }
     if (mate < 0 || (cfg.barrier !== 'none' && p.x[i] * p.x[mate] < 0)) return undefined;
     p.lastBrood[i] = this.time;
@@ -218,7 +233,14 @@ export class World {
       p.energy[i] = 0.55;
       this.totals.births++;
       this.totals.maxGeneration = Math.max(this.totals.maxGeneration, e.generation);
-      this.emit({ type: 'birth', id: p.id[i], a: e.a, b: e.b, generation: e.generation, side: p.homeSide[i] });
+      this.emit({
+        type: 'birth',
+        id: p.id[i],
+        a: e.a,
+        b: e.b,
+        generation: e.generation,
+        side: p.homeSide[i],
+      });
     });
   }
 
@@ -233,7 +255,8 @@ export class World {
     const sun = Math.sin(2 * Math.PI * this.day) * 1.6 + 0.55;
     this.light = Math.max(0.04, Math.min(1, sun)) * (this.disturbed('rain') ? 0.6 : 1);
     const season = Math.sin((2 * Math.PI * this.day) / cfg.yearDays);
-    this.metabolicRate = 1 + 0.15 * season + (this.disturbed('heat') ? 0.35 : 0) - (this.disturbed('cold') ? 0.25 : 0);
+    this.metabolicRate =
+      1 + 0.15 * season + (this.disturbed('heat') ? 0.35 : 0) - (this.disturbed('cold') ? 0.25 : 0);
   }
 
   /** Multiplier on fruit supply: seasons, drought and bloom. */
@@ -245,14 +268,34 @@ export class World {
   private growFruit(ripe = 0): void {
     const { cfg, envRng: r } = this;
     const kind = FRUIT_KINDS[r.int(5)];
-    const x = r.range(-cfg.width / 2 + 2.5, cfg.width / 2 - 2.5);
-    const z = r.range(-cfg.depth / 2 + 2.5, cfg.depth / 2 - 2.5);
+    let x = 0;
+    let z = 0;
+    for (let tries = 0; tries < 12; tries++) {
+      x = r.range(-cfg.width / 2 + 2.5, cfg.width / 2 - 2.5);
+      z = r.range(-cfg.depth / 2 + 2.5, cfg.depth / 2 - 2.5);
+      const clear = [...this.fruit, ...this.terrain.landmarks].every(
+        (o) => hypot(o.x - x, o.z - z) > o.r + 2,
+      );
+      if (clear && hypot(x - this.terrain.platform.x, z - this.terrain.platform.z) > 5.5) break;
+    }
     this.addFruit(kind, x, z, r.range(8, 18) * (kind === 'grape' ? 0.45 : 1), ripe, false);
   }
 
   addFruit(kind: FruitKind, x: number, z: number, mass: number, ripe: number, fromHuman: boolean): Fruit {
     const span = kind === 'drop' ? 1e9 : this.cfg.dayLength * 3;
-    const f: Fruit = { id: this.nextEntity++, kind, x, z, mass, mass0: mass, r: fruitRadius(kind, mass, mass), age: ripe * span, span, turn: this.envRng.next() * 6.283, fromHuman };
+    const f: Fruit = {
+      id: this.nextEntity++,
+      kind,
+      x,
+      z,
+      mass,
+      mass0: mass,
+      r: fruitRadius(kind, mass, mass),
+      age: ripe * span,
+      span,
+      turn: this.envRng.next() * 6.283,
+      fromHuman,
+    };
     this.fruit.push(f);
     this.totals.fruit += mass;
     this.fruitChanged();
@@ -272,7 +315,8 @@ export class World {
     });
     this.fruit = this.fruit.filter((f) => f.mass > 0.02 && ripeness(f) < 1);
     if (this.fruit.length !== before || this.tick % 100 === 0) this.fruitChanged();
-    if (cfg.autoFood && this.envRng.next() < ((cfg.foodPerDay * this.fertility) / 11.5 / cfg.dayLength) * dt) this.growFruit();
+    if (cfg.autoFood && this.envRng.next() < ((cfg.foodPerDay * this.fertility) / 11.5 / cfg.dayLength) * dt)
+      this.growFruit();
   }
 
   // ---------- commands ----------
@@ -282,7 +326,14 @@ export class World {
     let signalId: number | undefined;
     switch (command.do) {
       case 'fruit':
-        this.addFruit(command.kind, command.x, command.z, command.mass ?? (command.kind === 'drop' ? 3 : 12), command.ripe ?? 0.35, true);
+        this.addFruit(
+          command.kind,
+          command.x,
+          command.z,
+          command.mass ?? (command.kind === 'drop' ? 3 : 12),
+          command.ripe ?? 0.35,
+          true,
+        );
         break;
       case 'removeFruit':
         this.fruit = command.id === undefined ? [] : this.fruit.filter((f) => f.id !== command.id);
@@ -290,7 +341,14 @@ export class World {
         break;
       case 'signal':
         signalId = this.nextEntity++;
-        this.signals.push({ id: signalId, spec: command.spec, x: command.x, z: command.z, born: this.time, until: this.time + command.seconds });
+        this.signals.push({
+          id: signalId,
+          spec: command.spec,
+          x: command.x,
+          z: command.z,
+          born: this.time,
+          until: this.time + command.seconds,
+        });
         break;
       case 'hideSignals':
         this.signals = [];
@@ -300,14 +358,19 @@ export class World {
         break;
       case 'barrier':
         this.cfg.barrier = command.kind;
-        for (let n = 0; n < this.pop.count; n++) this.pop.homeSide[this.pop.rows[n]] = this.pop.x[this.pop.rows[n]] < 0 ? 0 : 1;
+        for (let n = 0; n < this.pop.count; n++)
+          this.pop.homeSide[this.pop.rows[n]] = this.pop.x[this.pop.rows[n]] < 0 ? 0 : 1;
         break;
       case 'disturb':
         if (command.kind === 'tap') {
-          for (let n = 0; n < this.pop.count; n++) this.pop.startle[this.pop.rows[n]] = this.rng.range(0.3, 1);
+          for (let n = 0; n < this.pop.count; n++)
+            this.pop.startle[this.pop.rows[n]] = this.rng.range(0.3, 1);
         } else {
           this.disturbances = this.disturbances.filter((d) => d.kind !== command.kind);
-          this.disturbances.push({ kind: command.kind, until: this.time + this.cfg.dayLength * (command.kind === 'rain' ? 0.35 : 2) });
+          this.disturbances.push({
+            kind: command.kind,
+            until: this.time + this.cfg.dayLength * (command.kind === 'rain' ? 0.35 : 2),
+          });
         }
         break;
       case 'set':
@@ -337,7 +400,10 @@ export class World {
     const level = Math.log1p(probe[0] * 4 * p.genes[g + G.odourGain]) * 0.5;
     const appetite = 0.15 + 0.95 * hunger;
     inp[o] = 1;
-    inp[o + 1] = level > 0.01 ? Math.max(-1, Math.min(1, ((-s * probe[1] + c * probe[2]) / (probe[0] + 0.05)) * 3)) * appetite : 0;
+    inp[o + 1] =
+      level > 0.01
+        ? Math.max(-1, Math.min(1, ((-s * probe[1] + c * probe[2]) / (probe[0] + 0.05)) * 3)) * appetite
+        : 0;
     inp[o + 2] = Math.min(1.5, level) * appetite;
     inp[o + 3] = Math.max(-1, Math.min(1, (level - p.odourPrev[i]) * 12));
     p.odourPrev[i] = level;

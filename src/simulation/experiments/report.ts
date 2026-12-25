@@ -39,7 +39,12 @@ export function summarise(id: string, seeds: number[], replicates: Replicate[]):
     ci: bootstrapCI(diffs),
     p,
     effectSize: s ? difference / s : 0,
-    verdict: replicates.length < MIN_REPLICATES ? 'too few replicates' : p < ALPHA && difference >= e.minEffect ? 'supported' : 'not supported',
+    verdict:
+      replicates.length < MIN_REPLICATES
+        ? 'too few replicates'
+        : p < ALPHA && difference >= e.minEffect
+          ? 'supported'
+          : 'not supported',
     notes: Object.fromEntries(names.map((n) => [n, mean(replicates.map((r) => r.notes?.[n] ?? 0))])),
   };
 }

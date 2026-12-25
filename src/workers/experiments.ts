@@ -6,13 +6,20 @@ import type { Job, JobResult } from './experiment.worker';
 export function runExperiment(
   id: string,
   seeds: number[],
-  { source, onProgress, signal }: { source?: ArrayBuffer; onProgress?: (done: number) => void; signal?: AbortSignal } = {},
+  {
+    source,
+    onProgress,
+    signal,
+  }: { source?: ArrayBuffer; onProgress?: (done: number) => void; signal?: AbortSignal } = {},
 ): Promise<Report | null> {
   return new Promise((resolve, reject) => {
     const size = Math.max(1, Math.min(seeds.length, (navigator.hardwareConcurrency || 4) - 2, 6));
     const queue = [...seeds];
     const got = new Map<number, Replicate>();
-    const pool = Array.from({ length: size }, () => new Worker(new URL('./experiment.worker.ts', import.meta.url), { type: 'module' }));
+    const pool = Array.from(
+      { length: size },
+      () => new Worker(new URL('./experiment.worker.ts', import.meta.url), { type: 'module' }),
+    );
     const stop = () => pool.forEach((w) => w.terminate());
     signal?.addEventListener('abort', () => {
       stop();
@@ -34,7 +41,13 @@ export function runExperiment(
         onProgress?.(got.size);
         if (got.size === seeds.length) {
           stop();
-          resolve(summarise(id, seeds, seeds.map((s) => got.get(s)!)));
+          resolve(
+            summarise(
+              id,
+              seeds,
+              seeds.map((s) => got.get(s)!),
+            ),
+          );
         } else next();
       };
       w.onerror = (e) => {

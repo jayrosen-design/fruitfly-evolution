@@ -18,7 +18,11 @@ export class Laboratory {
   /** Snapshots taken once a simulated minute, newest last, so that a discovery can be replayed. */
   readonly recent: { tick: number; data: ArrayBuffer }[] = [];
 
-  constructor(readonly world: World, notes?: Notes, onDiscovery: (d: Discovery) => void = () => {}) {
+  constructor(
+    readonly world: World,
+    notes?: Notes,
+    onDiscovery: (d: Discovery) => void = () => {},
+  ) {
     this.rosetta = new Rosetta(world);
     this.society = new Society(world);
     this.discoveries = new DiscoveryEngine(world, this.rosetta, this.society, onDiscovery);
@@ -55,7 +59,11 @@ export class Laboratory {
   }
 
   save(): ArrayBuffer {
-    const notes: Notes = { rosetta: this.rosetta.data, society: this.society.save(), discoveries: this.discoveries.data };
+    const notes: Notes = {
+      rosetta: this.rosetta.data,
+      society: this.society.save(),
+      discoveries: this.discoveries.data,
+    };
     return saveWorld(this.world, notes);
   }
 

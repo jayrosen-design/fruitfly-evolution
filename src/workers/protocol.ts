@@ -81,6 +81,10 @@ export interface Detail {
   fixRef: number;
   drive: number;
   signalLearned: Float32Array;
+  /** Inherited controller weights: input to output, input to hidden, hidden to output. */
+  skip: Float32Array;
+  into: Float32Array;
+  out: Float32Array;
   /** Own history, oldest first: [time, kind, value]. */
   log: [number, number, number][];
 }
@@ -111,7 +115,19 @@ export interface Status {
   rate: number;
   /** Share of real time the worker spends computing. */
   load: number;
-  cfg: Pick<SimConfig, 'learning' | 'socialLearning' | 'communication' | 'autoFood' | 'reproduction' | 'mortality' | 'barrier' | 'memorySpan' | 'foodPerDay' | 'mutation'>;
+  cfg: Pick<
+    SimConfig,
+    | 'learning'
+    | 'socialLearning'
+    | 'communication'
+    | 'autoFood'
+    | 'reproduction'
+    | 'mortality'
+    | 'barrier'
+    | 'memorySpan'
+    | 'foodPerDay'
+    | 'mutation'
+  >;
   disturbances: World['disturbances'];
   lesson: LessonState | null;
   replay: { until: number } | null;
@@ -119,7 +135,13 @@ export interface Status {
 
 export type ToWorker =
   | { type: 'start'; cfg: SimConfig }
-  | { type: 'load'; data: ArrayBuffer; catchUp?: number; set?: Command[]; replay?: { commands: { tick: number; command: Command }[]; until: number } }
+  | {
+      type: 'load';
+      data: ArrayBuffer;
+      catchUp?: number;
+      set?: Command[];
+      replay?: { commands: { tick: number; command: Command }[]; until: number };
+    }
   | { type: 'run'; running: boolean; speed: Speed }
   | { type: 'step' }
   | { type: 'command'; command: Command }
@@ -133,16 +155,56 @@ export type ToWorker =
 
 export type FromWorker =
   | { type: 'scene'; scene: Scene }
-  | { type: 'frame'; agents: Float32Array; tick: number; time: number; light: number; tiles: Float32Array; signals: HumanSignal[]; fields?: Float32Array; pulses: { x: number; z: number; signal: number }[] }
+  | {
+      type: 'frame';
+      agents: Float32Array;
+      tick: number;
+      time: number;
+      light: number;
+      tiles: Float32Array;
+      signals: HumanSignal[];
+      fields?: Float32Array;
+      pulses: { x: number; z: number; signal: number }[];
+    }
   | { type: 'things'; fruit: Fruit[]; eggs: { x: number; z: number }[] }
   | { type: 'status'; status: Status }
   | { type: 'details'; details: Detail[] }
-  | { type: 'topic'; topic: 'society'; contacts: Edge[]; messages: Edge[]; roles: Role[]; groups: number[][]; heat: Float32Array; heatSize: [number, number]; repertoires: number[][]; reunited: boolean; separatedFor: number }
-  | { type: 'topic'; topic: 'rosetta'; data: RosettaData; knowledge: { key: string; share: number; mean: number }[]; bits: number }
+  | {
+      type: 'topic';
+      topic: 'society';
+      contacts: Edge[];
+      messages: Edge[];
+      roles: Role[];
+      groups: number[][];
+      heat: Float32Array;
+      heatSize: [number, number];
+      repertoires: number[][];
+      reunited: boolean;
+      separatedFor: number;
+    }
+  | {
+      type: 'topic';
+      topic: 'rosetta';
+      data: RosettaData;
+      knowledge: { key: string; share: number; mean: number }[];
+      bits: number;
+    }
   | { type: 'topic'; topic: 'individuals'; list: Lineup[]; roles: Role[] }
-  | { type: 'topic'; topic: 'history'; history: Metrics[]; ancestry: Ancestor[]; deathAges: number[]; heat: Float32Array; heatSize: [number, number] }
+  | {
+      type: 'topic';
+      topic: 'history';
+      history: Metrics[];
+      ancestry: Ancestor[];
+      deathAges: number[];
+      heat: Float32Array;
+      heatSize: [number, number];
+    }
   | { type: 'journal'; discoveries: Discovery[] }
-  | { type: 'discovery'; discovery: Discovery; replay: { data: ArrayBuffer; commands: { tick: number; command: Command }[]; until: number } | null }
+  | {
+      type: 'discovery';
+      discovery: Discovery;
+      replay: { data: ArrayBuffer; commands: { tick: number; command: Command }[]; until: number } | null;
+    }
   | { type: 'saved'; ticket: number; data: ArrayBuffer; day: number; population: number }
   | { type: 'progress'; done: number; total: number }
   | { type: 'error'; message: string };

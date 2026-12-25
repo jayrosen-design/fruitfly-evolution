@@ -63,7 +63,12 @@ export function encodeColour(out: Float32Array, hue: number, sat: number, light:
 /** Angular blur of one ommatidium, radians. Finer edge detail is lost first as things get smaller. */
 export const BLUR = 0.06;
 
-export function encodeEdges(out: Float32Array, harmonics: readonly number[], angularRadius: number, acuity: number): void {
+export function encodeEdges(
+  out: Float32Array,
+  harmonics: readonly number[],
+  angularRadius: number,
+  acuity: number,
+): void {
   const s = BLUR / acuity / Math.max(0.01, angularRadius);
   let sum = 0;
   for (let n = 2; n <= 5; n++) {
