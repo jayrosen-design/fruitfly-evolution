@@ -4,10 +4,11 @@ import { MODE } from '../src/simulation/agents/population';
 import { maybeSignal } from '../src/simulation/communication/policy';
 import { BLUE_TRIANGLE } from '../src/simulation/communication/signals';
 import { runChain } from '../src/simulation/experiments/chain';
-import { DEFAULT_CONFIG, roomFor } from '../src/simulation/config';
+import { DEFAULT_CONFIG, roomFor, type SimConfig } from '../src/simulation/config';
 import { NS, PRESS } from '../src/simulation/evolution/genome';
 import { Laboratory } from '../src/simulation/laboratory';
 import { consolidate, extinguish, reinforce } from '../src/simulation/learning/plasticity';
+import { CROWD, shareOfCrowd } from '../src/simulation/memory/neighbours';
 import { evokePlaces, headForPlace, rememberPlace } from '../src/simulation/memory/spatial';
 import { NF } from '../src/simulation/senses/features';
 import { Rng } from '../src/simulation/rng';
@@ -230,6 +231,44 @@ describe('learning rule', () => {
       runChain(1, { generations: 1, food: 1, cfg: { jointAttention } })[1];
     expect(other(true).minus).toBeLessThan(0.3 * other(false).minus);
     expect(other(true).plus).toBeGreaterThan(5 * other(true).minus);
+  });
+
+  it('remembers the last light of each neighbour, and no more neighbours than it can keep in mind', () => {
+    const { pop: p } = new World(small({ founders: 1, crowd: 'majority' }));
+    const i = p.rows[0];
+    const [red, blue] = [0, 1].map((q) => Uint8Array.from({ length: p.k }, (_, n) => q * p.k + n));
+    const seen = (neighbours: number[], cells: Uint8Array) =>
+      neighbours.map((id) => shareOfCrowd(p, i, id, cells)).at(-1);
+    expect(seen([1, 2, 3], red)).toBe(1);
+    expect(seen([4], blue)).toBe(1 / 4);
+    expect(seen([4, 4, 4], blue), 'one neighbour counts once').toBe(1 / 4);
+    expect(seen([3], blue), 'a neighbour that moved').toBe(2 / 4);
+    // Most cells are the same when a thing is seen from elsewhere.
+    expect(
+      shareOfCrowd(
+        p,
+        i,
+        5,
+        blue.map((c, n) => (n < 2 ? 99 + n : c)),
+      ),
+    ).toBe(3 / 5);
+    expect(
+      seen(
+        Array.from({ length: CROWD }, (_, k) => 10 + k),
+        red,
+      ),
+      'all others forgotten',
+    ).toBe(1);
+  });
+
+  it('leaves the memory of neighbours off in a world saved before it existed', () => {
+    const { crowd: _, ...older } = small();
+    const w = new World(older as SimConfig);
+    w.run(300);
+    const today = new World(small());
+    today.run(300);
+    expect(w.pop.crowdId).toHaveLength(0);
+    expect(w.pop.wShort).toEqual(today.pop.wShort);
   });
 
   it('brings to mind the place where food followed what is seen, and neither place for what was seen at both', () => {

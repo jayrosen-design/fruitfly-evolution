@@ -417,5 +417,797 @@
     ]
    }
   }
- ]
+ ],
+ "again": {
+  "seeds": [
+   16001,
+   16028
+  ],
+  "rows": [
+   {
+    "test": "placeCues",
+    "measure": "first visits to the side the light stood for, minus the other side",
+    "minEffect": 0.1,
+    "on": 0.10751488095238097,
+    "off": -0.005580357142857142,
+    "difference": 0.11309523809523807,
+    "ci": [
+     0.09300595238095236,
+     0.13355654761904762
+    ],
+    "p": 0.00004999750012499375,
+    "effectSize": 2.0028273651519677,
+    "verdict": "supported",
+    "notes": {
+     "remember both sides": 0.3273809523809524
+    },
+    "notesOff": {
+     "remember both sides": 0.27604166666666663
+    },
+    "worlds": {
+     "on": [
+      {
+       "score": 0.010416666666666663,
+       "notes": {
+        "remember both sides": 0.1875
+       }
+      },
+      {
+       "score": 0.09375,
+       "notes": {
+        "remember both sides": 0.3125
+       }
+      },
+      {
+       "score": 0.13541666666666666,
+       "notes": {
+        "remember both sides": 0.22916666666666666
+       }
+      },
+      {
+       "score": 0.10416666666666664,
+       "notes": {
+        "remember both sides": 0.3541666666666667
+       }
+      },
+      {
+       "score": 0.14583333333333331,
+       "notes": {
+        "remember both sides": 0.4583333333333333
+       }
+      },
+      {
+       "score": 0.062499999999999965,
+       "notes": {
+        "remember both sides": 0.3125
+       }
+      },
+      {
+       "score": 0.11458333333333331,
+       "notes": {
+        "remember both sides": 0.3125
+       }
+      },
+      {
+       "score": 0.14583333333333331,
+       "notes": {
+        "remember both sides": 0.4166666666666667
+       }
+      },
+      {
+       "score": 0.16666666666666663,
+       "notes": {
+        "remember both sides": 0.3541666666666667
+       }
+      },
+      {
+       "score": 0.14583333333333331,
+       "notes": {
+        "remember both sides": 0.4375
+       }
+      },
+      {
+       "score": 0.010416666666666663,
+       "notes": {
+        "remember both sides": 0.25
+       }
+      },
+      {
+       "score": 0.04166666666666664,
+       "notes": {
+        "remember both sides": 0.22916666666666666
+       }
+      },
+      {
+       "score": 0.09374999999999997,
+       "notes": {
+        "remember both sides": 0.20833333333333334
+       }
+      },
+      {
+       "score": 0.125,
+       "notes": {
+        "remember both sides": 0.375
+       }
+      },
+      {
+       "score": 0.12499999999999999,
+       "notes": {
+        "remember both sides": 0.22916666666666666
+       }
+      },
+      {
+       "score": 0.12499999999999999,
+       "notes": {
+        "remember both sides": 0.4375
+       }
+      },
+      {
+       "score": 0.08333333333333331,
+       "notes": {
+        "remember both sides": 0.2916666666666667
+       }
+      },
+      {
+       "score": 0.11458333333333331,
+       "notes": {
+        "remember both sides": 0.4375
+       }
+      },
+      {
+       "score": 0.20833333333333326,
+       "notes": {
+        "remember both sides": 0.3125
+       }
+      },
+      {
+       "score": 0.08333333333333333,
+       "notes": {
+        "remember both sides": 0.3333333333333333
+       }
+      },
+      {
+       "score": 0.14583333333333331,
+       "notes": {
+        "remember both sides": 0.375
+       }
+      },
+      {
+       "score": 0.1770833333333333,
+       "notes": {
+        "remember both sides": 0.3541666666666667
+       }
+      },
+      {
+       "score": 0.18749999999999994,
+       "notes": {
+        "remember both sides": 0.3958333333333333
+       }
+      },
+      {
+       "score": 0.0520833333333333,
+       "notes": {
+        "remember both sides": 0.14583333333333334
+       }
+      },
+      {
+       "score": 0.05208333333333333,
+       "notes": {
+        "remember both sides": 0.22916666666666666
+       }
+      },
+      {
+       "score": 0.14583333333333331,
+       "notes": {
+        "remember both sides": 0.2916666666666667
+       }
+      },
+      {
+       "score": 0.09375,
+       "notes": {
+        "remember both sides": 0.4375
+       }
+      },
+      {
+       "score": 0.02083333333333333,
+       "notes": {
+        "remember both sides": 0.4583333333333333
+       }
+      }
+     ],
+     "off": [
+      {
+       "score": 0.020833333333333336,
+       "notes": {
+        "remember both sides": 0.25
+       }
+      },
+      {
+       "score": -0.020833333333333332,
+       "notes": {
+        "remember both sides": 0.2708333333333333
+       }
+      },
+      {
+       "score": 0.01041666666666667,
+       "notes": {
+        "remember both sides": 0.2708333333333333
+       }
+      },
+      {
+       "score": 0.03125,
+       "notes": {
+        "remember both sides": 0.2708333333333333
+       }
+      },
+      {
+       "score": 0.020833333333333336,
+       "notes": {
+        "remember both sides": 0.3125
+       }
+      },
+      {
+       "score": 0.020833333333333336,
+       "notes": {
+        "remember both sides": 0.25
+       }
+      },
+      {
+       "score": 0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.25
+       }
+      },
+      {
+       "score": 0.020833333333333332,
+       "notes": {
+        "remember both sides": 0.20833333333333334
+       }
+      },
+      {
+       "score": -0.041666666666666664,
+       "notes": {
+        "remember both sides": 0.3333333333333333
+       }
+      },
+      {
+       "score": -0.03125,
+       "notes": {
+        "remember both sides": 0.2708333333333333
+       }
+      },
+      {
+       "score": -0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.22916666666666666
+       }
+      },
+      {
+       "score": -0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.25
+       }
+      },
+      {
+       "score": -0.03125,
+       "notes": {
+        "remember both sides": 0.25
+       }
+      },
+      {
+       "score": -0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.16666666666666666
+       }
+      },
+      {
+       "score": -0.06249999999999999,
+       "notes": {
+        "remember both sides": 0.4166666666666667
+       }
+      },
+      {
+       "score": 0.03125,
+       "notes": {
+        "remember both sides": 0.3333333333333333
+       }
+      },
+      {
+       "score": -0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.5
+       }
+      },
+      {
+       "score": -0.01041666666666667,
+       "notes": {
+        "remember both sides": 0.25
+       }
+      },
+      {
+       "score": 0.020833333333333336,
+       "notes": {
+        "remember both sides": 0.3125
+       }
+      },
+      {
+       "score": -0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.16666666666666666
+       }
+      },
+      {
+       "score": -0.020833333333333332,
+       "notes": {
+        "remember both sides": 0.3333333333333333
+       }
+      },
+      {
+       "score": -0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.20833333333333334
+       }
+      },
+      {
+       "score": 0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.2708333333333333
+       }
+      },
+      {
+       "score": -0.020833333333333336,
+       "notes": {
+        "remember both sides": 0.25
+       }
+      },
+      {
+       "score": -0.01041666666666667,
+       "notes": {
+        "remember both sides": 0.20833333333333334
+       }
+      },
+      {
+       "score": -0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.3125
+       }
+      },
+      {
+       "score": -0.020833333333333332,
+       "notes": {
+        "remember both sides": 0.2916666666666667
+       }
+      },
+      {
+       "score": -0.010416666666666666,
+       "notes": {
+        "remember both sides": 0.2916666666666667
+       }
+      }
+     ]
+    }
+   },
+   {
+    "test": "attentiveSignals",
+    "measure": "presses a minute on a tile under the light that pays, minus the other",
+    "minEffect": 1,
+    "on": 0.7653709461882132,
+    "off": -0.400985978556596,
+    "difference": 1.1663569247448093,
+    "ci": [
+     0.5488094405382797,
+     1.8163969064390675
+    ],
+    "p": 0.0011499425028748563,
+    "effectSize": 0.6597656890119058,
+    "verdict": "supported",
+    "notes": {
+     "presses under the light that pays": 13.537678153384471,
+     "paid presses each": 513.532142857143
+    },
+    "notesOff": {
+     "presses under the light that pays": 19.080720921774887,
+     "paid presses each": 716.3357142857143
+    },
+    "worlds": {
+     "on": [
+      {
+       "score": 1.656458061543522,
+       "notes": {
+        "presses under the light that pays": 9.417811104558835,
+        "paid presses each": 407
+       }
+      },
+      {
+       "score": 2.8566809723019535,
+       "notes": {
+        "presses under the light that pays": 17.951183431955897,
+        "paid presses each": 627.6
+       }
+      },
+      {
+       "score": 0.880745895735112,
+       "notes": {
+        "presses under the light that pays": 11.629694456072777,
+        "paid presses each": 592.7
+       }
+      },
+      {
+       "score": -0.5240039237545062,
+       "notes": {
+        "presses under the light that pays": 16.08019639934915,
+        "paid presses each": 712.1
+       }
+      },
+      {
+       "score": -0.49592539422785364,
+       "notes": {
+        "presses under the light that pays": 20.481307166326953,
+        "paid presses each": 533.6
+       }
+      },
+      {
+       "score": 1.6757750094612316,
+       "notes": {
+        "presses under the light that pays": 12.279371954522649,
+        "paid presses each": 550.8
+       }
+      },
+      {
+       "score": -0.6081670467832296,
+       "notes": {
+        "presses under the light that pays": 17.922819208340186,
+        "paid presses each": 558.4
+       }
+      },
+      {
+       "score": -0.002210030675140473,
+       "notes": {
+        "presses under the light that pays": 13.800722681398433,
+        "paid presses each": 419.4
+       }
+      },
+      {
+       "score": -0.4123704639226524,
+       "notes": {
+        "presses under the light that pays": 18.63705199393879,
+        "paid presses each": 486.9
+       }
+      },
+      {
+       "score": 1.9991271076699553,
+       "notes": {
+        "presses under the light that pays": 7.187867027523172,
+        "paid presses each": 316.3
+       }
+      },
+      {
+       "score": 0.7689938814758666,
+       "notes": {
+        "presses under the light that pays": 11.01817759001749,
+        "paid presses each": 382.5
+       }
+      },
+      {
+       "score": -0.06409466871018843,
+       "notes": {
+        "presses under the light that pays": 9.231559570187683,
+        "paid presses each": 407.6
+       }
+      },
+      {
+       "score": 1.2221562129875405,
+       "notes": {
+        "presses under the light that pays": 5.335842264583712,
+        "paid presses each": 288.1
+       }
+      },
+      {
+       "score": 1.630951414214909,
+       "notes": {
+        "presses under the light that pays": 12.350259148125353,
+        "paid presses each": 477.9
+       }
+      },
+      {
+       "score": 2.688833751121736,
+       "notes": {
+        "presses under the light that pays": 12.498315363882389,
+        "paid presses each": 494.4
+       }
+      },
+      {
+       "score": -0.32988564419958877,
+       "notes": {
+        "presses under the light that pays": 21.020417009841193,
+        "paid presses each": 700.8
+       }
+      },
+      {
+       "score": -0.180327806540852,
+       "notes": {
+        "presses under the light that pays": 18.590106195632117,
+        "paid presses each": 473.3
+       }
+      },
+      {
+       "score": -0.6270237332962516,
+       "notes": {
+        "presses under the light that pays": 15.734748010610673,
+        "paid presses each": 618.6
+       }
+      },
+      {
+       "score": 1.891464839050819,
+       "notes": {
+        "presses under the light that pays": 13.164844774814789,
+        "paid presses each": 573.6
+       }
+      },
+      {
+       "score": 1.919181121833617,
+       "notes": {
+        "presses under the light that pays": 13.356020942409033,
+        "paid presses each": 451.7
+       }
+      },
+      {
+       "score": 1.8070877594934451,
+       "notes": {
+        "presses under the light that pays": 11.61769560911303,
+        "paid presses each": 517.7
+       }
+      },
+      {
+       "score": 0.5625993928493278,
+       "notes": {
+        "presses under the light that pays": 6.742312119715995,
+        "paid presses each": 350.3
+       }
+      },
+      {
+       "score": 1.8624536546517287,
+       "notes": {
+        "presses under the light that pays": 10.000436547780641,
+        "paid presses each": 371.9
+       }
+      },
+      {
+       "score": 0.19329530929847571,
+       "notes": {
+        "presses under the light that pays": 12.694481830415295,
+        "paid presses each": 319
+       }
+      },
+      {
+       "score": 1.0791902336634855,
+       "notes": {
+        "presses under the light that pays": 11.126782393058035,
+        "paid presses each": 590.2
+       }
+      },
+      {
+       "score": -0.926384081181876,
+       "notes": {
+        "presses under the light that pays": 18.668541018179173,
+        "paid presses each": 926
+       }
+      },
+      {
+       "score": 1.0061491771620723,
+       "notes": {
+        "presses under the light that pays": 9.48101475708925,
+        "paid presses each": 428.5
+       }
+      },
+      {
+       "score": -0.10036450795269047,
+       "notes": {
+        "presses under the light that pays": 21.035407725322475,
+        "paid presses each": 802
+       }
+      }
+     ],
+     "off": [
+      {
+       "score": 1.209456497942277,
+       "notes": {
+        "presses under the light that pays": 17.378035675911548,
+        "paid presses each": 750.3
+       }
+      },
+      {
+       "score": -1.068874286400991,
+       "notes": {
+        "presses under the light that pays": 18.638961038960634,
+        "paid presses each": 497.1
+       }
+      },
+      {
+       "score": 0.45536685127892085,
+       "notes": {
+        "presses under the light that pays": 16.59114443109958,
+        "paid presses each": 666.4
+       }
+      },
+      {
+       "score": 1.1072773210399518,
+       "notes": {
+        "presses under the light that pays": 10.490592334497107,
+        "paid presses each": 480.3
+       }
+      },
+      {
+       "score": -0.9155194366295341,
+       "notes": {
+        "presses under the light that pays": 19.793538804310973,
+        "paid presses each": 656
+       }
+      },
+      {
+       "score": -0.3045036258070546,
+       "notes": {
+        "presses under the light that pays": 14.915178571431195,
+        "paid presses each": 498.1
+       }
+      },
+      {
+       "score": 1.5127115319149258,
+       "notes": {
+        "presses under the light that pays": 12.69060501721801,
+        "paid presses each": 542.6
+       }
+      },
+      {
+       "score": -0.9131494705116907,
+       "notes": {
+        "presses under the light that pays": 19.213792552981563,
+        "paid presses each": 675.5
+       }
+      },
+      {
+       "score": -3.4561329053121455,
+       "notes": {
+        "presses under the light that pays": 24.79777217875707,
+        "paid presses each": 607.7
+       }
+      },
+      {
+       "score": -2.2296646742631623,
+       "notes": {
+        "presses under the light that pays": 22.524924223062367,
+        "paid presses each": 919.3
+       }
+      },
+      {
+       "score": -0.3274235855483383,
+       "notes": {
+        "presses under the light that pays": 23.58144931613322,
+        "paid presses each": 943.6
+       }
+      },
+      {
+       "score": 0.1186601794704707,
+       "notes": {
+        "presses under the light that pays": 11.001161440187436,
+        "paid presses each": 503.9
+       }
+      },
+      {
+       "score": -0.9385683421480522,
+       "notes": {
+        "presses under the light that pays": 24.471494607091493,
+        "paid presses each": 941.9
+       }
+      },
+      {
+       "score": -0.1500002438138921,
+       "notes": {
+        "presses under the light that pays": 23.44675661854686,
+        "paid presses each": 665.9
+       }
+      },
+      {
+       "score": -0.48036985746528416,
+       "notes": {
+        "presses under the light that pays": 23.986354429485125,
+        "paid presses each": 993.6
+       }
+      },
+      {
+       "score": -0.5384343477444933,
+       "notes": {
+        "presses under the light that pays": 13.194471107697726,
+        "paid presses each": 479
+       }
+      },
+      {
+       "score": 0.6138512431926273,
+       "notes": {
+        "presses under the light that pays": 20.597683094446136,
+        "paid presses each": 638.4
+       }
+      },
+      {
+       "score": -3.480472704663722,
+       "notes": {
+        "presses under the light that pays": 16.473072861670705,
+        "paid presses each": 652.3
+       }
+      },
+      {
+       "score": 0.5616358549474256,
+       "notes": {
+        "presses under the light that pays": 16.620185422479587,
+        "paid presses each": 699.6
+       }
+      },
+      {
+       "score": -0.06146466413474627,
+       "notes": {
+        "presses under the light that pays": 20.204403150880893,
+        "paid presses each": 631.9
+       }
+      },
+      {
+       "score": -0.05506948799351363,
+       "notes": {
+        "presses under the light that pays": 15.466465142643766,
+        "paid presses each": 592.6
+       }
+      },
+      {
+       "score": -1.2605035064009513,
+       "notes": {
+        "presses under the light that pays": 18.60053508952893,
+        "paid presses each": 750
+       }
+      },
+      {
+       "score": -2.7737283305685914,
+       "notes": {
+        "presses under the light that pays": 24.44808385195359,
+        "paid presses each": 970.2
+       }
+      },
+      {
+       "score": -0.4734861535916739,
+       "notes": {
+        "presses under the light that pays": 10.058855002672583,
+        "paid presses each": 349.4
+       }
+      },
+      {
+       "score": 0.1644858945364902,
+       "notes": {
+        "presses under the light that pays": 27.024367227265557,
+        "paid presses each": 1080.8
+       }
+      },
+      {
+       "score": -1.054879330635739,
+       "notes": {
+        "presses under the light that pays": 20.56120659418196,
+        "paid presses each": 962.9
+       }
+      },
+      {
+       "score": 1.659692488650803,
+       "notes": {
+        "presses under the light that pays": 15.636322718580354,
+        "paid presses each": 606.8
+       }
+      },
+      {
+       "score": 1.851499691074995,
+       "notes": {
+        "presses under the light that pays": 31.852773306020914,
+        "paid presses each": 1301.3
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
 }

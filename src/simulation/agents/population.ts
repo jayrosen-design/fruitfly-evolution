@@ -1,5 +1,6 @@
 import type { SimConfig } from '../config';
 import { G, NC, NG, NI, NO, NS, genomeLayout, genomeSize, type GeneName } from '../evolution/genome';
+import { CROWD } from '../memory/neighbours';
 
 export const MODE = { WALK: 0, FLY: 1, FEED: 2, REST: 3, GROOM: 4 } as const;
 export const MODE_NAMES = ['walking', 'flying', 'feeding', 'resting', 'grooming'] as const;
@@ -21,6 +22,8 @@ class ColumnStore {
   /** Memory cells that reach the signalling policy and the remembered places. None, unless switched on. */
   protected readonly toSignals: number;
   protected readonly toPlaces: number;
+  /** Neighbours kept in mind. None, unless switched on. */
+  protected readonly crowd: number;
   readonly columns: Record<string, Column> = {};
 
   constructor(cfg: SimConfig) {
@@ -30,6 +33,7 @@ class ColumnStore {
     this.H = cfg.hidden;
     this.toSignals = cfg.attentiveSignals ? this.K : 0;
     this.toPlaces = cfg.placeCues ? this.K : 0;
+    this.crowd = cfg.crowd ? CROWD : 0;
   }
 
   private add<T extends Column>(name: string, column: T): T {
@@ -41,8 +45,8 @@ class ColumnStore {
     return this.add(name, new Float32Array(this.cap * stride));
   }
 
-  protected i32(name: string): Int32Array {
-    return this.add(name, new Int32Array(this.cap));
+  protected i32(name: string, stride = 1): Int32Array {
+    return this.add(name, new Int32Array(this.cap * stride));
   }
 
   protected u8(name: string, stride = 1): Uint8Array {
@@ -166,6 +170,10 @@ export class Population extends ColumnStore {
   /** How strongly each memory cell stands for each of the two places, and how strongly each is being recalled. */
   readonly placeLink = this.f32('placeLink', this.toPlaces * 2);
   readonly placeCue = this.f32('placeCue', 2);
+  /** Neighbours last seen feeding, by identity number, the memory cells of what lay beside each, and the next to replace. */
+  readonly crowdId = this.i32('crowdId', this.crowd);
+  readonly crowdCells = this.u8('crowdCells', this.crowd * this.k);
+  readonly crowdNext = this.u8('crowdNext');
   /** Own history as [time, kind, value]; `logCount` is the number ever written. */
   readonly log = this.f32('log', LOG_LENGTH * 3);
   readonly logCount = this.i32('logCount');

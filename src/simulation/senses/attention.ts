@@ -1,9 +1,11 @@
 import { hypot } from '../hypot';
 import { LOG, MODE, type Population } from '../agents/population';
 import { signalPosition, TILES } from '../communication/signals';
+import type { SimConfig } from '../config';
 import { FRUIT_LOOK } from '../environment/fruit';
 import { G, NG, NI } from '../evolution/genome';
 import { extinguish, markEligible, reinforce, reinforceCells } from '../learning/plasticity';
+import { shareOfCrowd } from '../memory/neighbours';
 import { evokePlaces, headForPlace } from '../memory/spatial';
 import { readNovelty, readValue } from '../neural/mushroomBody';
 import type { World } from '../world';
@@ -157,6 +159,12 @@ function majority(p: Population, x: number, z: number): number {
   return all ? (2 * here) / all - 1 : 1;
 }
 
+/** What the crowd says about the thing in `besideCells`: from 1 when everybody remembered was last seen there to -1. */
+function standing(p: Population, i: number, eater: number, rule: SimConfig['crowd']): number {
+  const lead = 2 * shareOfCrowd(p, i, eater, besideCells) - 1;
+  return rule === 'majority' ? Math.sign(lead) : lead;
+}
+
 /**
  * One gaze shift: choose something in view, recognise it, update what is known about it and decide whether it is
  * worth steering toward or away from.
@@ -264,12 +272,20 @@ export function attend(w: World, i: number): void {
     ) {
       const seen = p.genes[g + G.socialLearning] * 0.8 * (cfg.conformist ? majority(p, px[c], pz[c]) : 1);
       // One look stands for the moment watched, so it counts for more than a single reward step.
-      if (cfg.jointAttention) {
+      if (cfg.jointAttention || cfg.crowd) {
         const b = beside(px[c], pz[c]);
         if (b >= 0) {
           describe(w, i, b);
           w.kenyon.encode(features, besideCells, 0);
-          p.dopamine[i] = reinforceCells(p, i, besideCells, seen, rate * 8 * credit[b], cfg.sharedError);
+          const crowd = cfg.crowd ? standing(p, i, p.id[ref[c]], cfg.crowd) : 1;
+          p.dopamine[i] = reinforceCells(
+            p,
+            i,
+            besideCells,
+            seen * crowd,
+            rate * 8 * credit[b],
+            cfg.sharedError,
+          );
         }
       } else p.dopamine[i] = reinforce(p, i, seen, rate * 8, cfg.sharedError);
       p.lastObserved[i] = time;

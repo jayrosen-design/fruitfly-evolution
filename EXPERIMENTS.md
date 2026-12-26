@@ -40,9 +40,9 @@ What the numbers do not say:
 
 ### The four that failed
 
-- **Cultural transmission.** Founders prefer their trained signal by 0.38. Four generations later nothing of it is left. It does not fade. It is lost at the first handover, for reasons given in the next section.
+- **Cultural transmission.** Founders prefer their trained signal by 0.38. Four generations later nothing of it is left. It does not fade. It is lost at the first handover, for reasons given in the next section. A learner that follows the majority [can keep one alive](#a-learner-that-follows-the-majority), though not in level 8 itself.
 - **Composition.** Agents approach the new combination (0.31) more than a combination that shares nothing with their training (0.12), but less than the better of the two parts they know (0.38). That fits partial resemblance, not combination.
-- **Displacement.** Agents go to the signal. They do not go to the place it stood for. In development worlds only 4 to 10% of them remembered that place after the training, because the light had kept them at the other end. So the lesson fails before the brain is tested.
+- **Displacement.** Agents go to the signal. They do not go to the place it stood for. In development worlds only 4 to 10% of them remembered that place after the training, because the light had kept them at the other end. Teaching them better [does not help](#levels-11-and-12-with-better-teaching), because the light then draws them away from the food.
 - **First contact.** Agents press nearly as often under "no" as under "yes". The two lights carry 0.006 bits about pressing. The policy that chooses signals sees eight coarse contexts, such as being hungry or attending to something valued. None of them says which light is on.
 
 ## Why a preference does not survive
@@ -80,7 +80,47 @@ The second is the deepest. Below, observers watched a single generation whose fo
 | 0.86 | 0.05 | 0.19 |
 | 1.00 | 0.10 | 0.35 |
 
-To last, a preference has to come back at full strength after each handover. Founders with a preference of 0.5 take about 65% of their meals at their light, and a demonstration of that kind returns 0.12 at best, about a quarter. A lasting arbitrary tradition would need learners that amplify what most others do. Following the majority was meant to do that and failed, probably because an observer seldom has eaters at both lights in view at once: 13 to 32% of the time in development worlds.
+To last, a preference has to come back at full strength after each handover. Founders with a preference of 0.5 take about 65% of their meals at their light, and a demonstration of that kind returns 0.12 at best, about a quarter. A lasting arbitrary tradition would need learners that amplify what most others do. Following the majority was meant to do that and failed, probably because an observer seldom has eaters at both lights in view at once: 13 to 32% of the time in development worlds. The next section removes that limit.
+
+## A learner that follows the majority
+
+With the switch `crowd` an agent remembers, for the last dozen neighbours it saw feeding, what lay beside each when it was last seen. It then credits the light beside an eater in full if most of those neighbours were last seen there, and counts against it if they were a minority. **The rule to follow the majority is built in.** The question is whether it is enough to keep a tradition alive, not whether agents would come to follow majorities by themselves.
+
+Development worlds showed that a second thing was in the way. An agent notices its nearest dozen neighbours, and in level 8 nine or ten of those are fellow observers. In 1,336 looks in three worlds the eater watched was always the one on the observer's own side, so nobody could tell which crowd was larger. The chains below therefore let six observers watch at a time and not all 24. Demonstrators are also put at random places before each trial, and keep the preference they came with.
+
+All tests were run once on 28 unused worlds (seeds 14001 to 14028), with thresholds fixed before. Values are in [docs/crowd.json](docs/crowd.json).
+
+| Test | Result | Compared with | Difference [95% interval] | p | Verdict |
+|---|---|---|---|---|---|
+| Four generations | 0.16 | 0.00 when nobody watches | 0.15 [0.08, 0.23] | 0.0001 | Supported |
+| Ten generations | 0.10 | zero | 0.10 [0.03, 0.17] | 0.0046 | Supported |
+| Two chains of one world, founders taught different lights: do they still differ the same way from generation 7 to 10? | 0.042 | zero | 0.042 [0.021, 0.067] | < 0.0001 | Supported |
+| A crowd with 65 in 100 at one light, all observers at once | 0.11 | 0.06 without the memory | 0.06 [-0.00, 0.12] | 0.040 | **Not supported**, 0.1 was needed |
+| Level 8, unchanged | 0.02 | -0.01 when nobody watches | 0.03 [-0.02, 0.07] | 0.15 | **Not supported** |
+
+**A preference can outlive its founders, but it fades.** It starts at 0.47, falls to 0.21 at the first handover and then slowly to 0.10 in the tenth generation. Of 56 chains, 32 still preferred the founders' light by more than 0.1 at that point, 16 had no clear preference and 8 had gone over to the other light. When nobody watched, none of 28 chains had a preference beyond 0.1 after four generations. That was not run for ten. Two chains of the same world did not lean the same way, so the preference comes from the founders and not from an inborn liking.
+
+What it takes, with one thing removed at a time. The reduced versions were part of the run. Comparing each with the full one was decided afterwards, so the last two columns are exploratory. The p values are two-sided and corrected for five comparisons.
+
+| Removed | Fourth generation | Lost by removing it [95% interval] | p, corrected |
+|---|---|---|---|
+| Nothing | 0.16 | | |
+| Watching in small groups | 0.00 | 0.15 [0.08, 0.23] | 0.006 |
+| The majority rule, meals count by the share of neighbours | 0.02 | 0.14 [0.07, 0.21] | 0.006 |
+| Random starting places, demonstrators start where they last ate | 0.04 | 0.11 [0.03, 0.20] | 0.051 |
+| The memory of neighbours | 0.05 | 0.11 [0.03, 0.20] | 0.054 |
+| Demonstrators keeping their preference, they go on learning from their meals | 0.21 | -0.05 [-0.13, 0.03] | 0.24 |
+
+- Small groups and the majority rule are needed. For the next two the evidence is just short of the usual limit after correction.
+- The last one is **not** needed, against what the previous section suggested. Without it the preference lasts just as well.
+- Level 8 still fails, probably for two reasons. Its observers stand so close together that each notices mostly other observers. And its demonstrators begin each trial where they last ate, which is where the other light now is, because the lights change sides.
+- The failed test of a mixed crowd let all observers watch at once. That is probably why it failed, and it has not been repeated.
+- The design was found on development worlds after other versions had failed there: more trials, nearer lights, counting meals and not neighbours.
+
+```
+npm run crowd -- --from 1 --seeds 4
+npm run experiments -- --only culture --set crowd=majority
+```
 
 ## Can they tell two people apart?
 
@@ -113,13 +153,31 @@ Each was tested against the same brain without it, in 14 worlds (seeds 11001 to 
 | Two lights appear in the same spot. Which one it is says at which side food lies. First visits to the right side, minus the wrong one | 0.10 | -0.01 | 0.11 [0.07, 0.14] | 0.0001 | Supported |
 | Pressing any tile pays under one light and not under another. Presses a minute on a tile, minus the other light | 1.03 | -0.30 | 1.33 [0.58, 2.26] | 0.0018 | Supported |
 
+Both were repeated on 28 new worlds (seeds 16001 to 16028) and held: 0.11 [0.09, 0.13], p < 0.0001, and 1.17 [0.55, 1.82], p = 0.0011.
+
 - **The first is small.** It is above zero in all 14 worlds and only just reaches the smallest effect that counts. Only 26% of agents remembered both sides. It is an association between a light and a place, learned by trial and error. It is not one agent telling another about something out of sight.
 - **The second is very small.** It is above zero in 12 of 14 worlds. Agents press 16.7 times a minute under the light that pays and 15.7 under the other, after about 675 paid presses each.
-- **Levels 11 and 12 themselves still fail** with the switches on: -0.02 (p = 0.76) and 0.8 presses (p = 0.21). In level 11 few agents ever find the hidden food, and in level 12 there is about one paid press for every three agents. So the brain was one obstacle, and the teaching is probably another. That has not been tested.
+- **Levels 11 and 12 themselves still fail** with the switches on: -0.02 (p = 0.76) and 0.8 presses (p = 0.21).
 
 ```
 npm run brains -- --from 1 --seeds 8
 npm run experiments -- --only displacement --set placeCues=true
+```
+
+### Levels 11 and 12 with better teaching
+
+In level 11 few agents ever find the hidden food, and in level 12 there is about one paid press for every three agents. Perhaps the brain was able and the teaching too poor. It was not so. Both were run on 28 unused worlds (seeds 15001 to 15028) with the switches on and thresholds fixed before. Values are in [docs/taught.json](docs/taught.json).
+
+| Test | Result | Control | Difference [95% interval] | p | Verdict |
+|---|---|---|---|---|---|
+| Level 11. Agents start in the middle, for longer, and find five drops. Visits to the food's place caused by the light | -0.23 | -0.18 when the light announced nothing | -0.04 [-0.08, -0.00] | 0.98 | **Not supported** |
+| Level 12. Every press of the one tile is answered, for 150 minutes. Presses a minute on it under its light, minus the other | 1.1 | 1.8 with the switch off | -0.6 [-2.3, 1.1] | 0.77 | **Not supported** |
+
+- **Level 11.** 65% of the agents remembered the place. But the light *lowered* visits to it, from 33% of agents to 10%. Whatever is seen before food becomes attractive itself, and the light lies in the other direction. So level 11 as it is designed is unlikely ever to show displacement in these agents. The test with two sides above avoids this, because there both places are equally far from the light.
+- **Level 12.** There were 39 paid presses for each agent, more than a hundred times as many as in level 12, and no sign of an effect. On eight development worlds there had been one, of three presses a minute. It did not hold up. Why any tile works and one tile does not is open. One possible reason is that the part of the brain that chooses signals is not told which tile it stands on. Another is that 39 paid presses are still far fewer than the 500 to 700 where any tile paid. The two have not been told apart.
+
+```
+npm run brains -- --only distant,oneTile --from 1 --seeds 4
 ```
 
 ## How small can the brain be?

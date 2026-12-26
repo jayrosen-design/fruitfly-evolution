@@ -40,6 +40,12 @@ export interface SimConfig {
   jointAttention: boolean;
   /** A meal watched where most others in view are feeding counts for more, and one where few are counts against. */
   conformist: boolean;
+  /**
+   * Which light, or other thing, each of the last dozen neighbours was last seen feeding beside is remembered. A meal
+   * watched then counts by the share of them last seen at the same thing, or in full whenever that is most of them, and
+   * against it when it is a minority. Credit goes to what lies beside the eater, as with `jointAttention`.
+   */
+  crowd: false | 'share' | 'majority';
   /** What an agent signals can come to depend on what it attended to lately, and signals that bring nothing count too. */
   attentiveSignals: boolean;
   /** Things attended shortly before a meal become linked to its place, and seeing them again recalls that place. */
@@ -79,6 +85,7 @@ export const DEFAULT_CONFIG: SimConfig = {
   sharedError: false,
   jointAttention: false,
   conformist: false,
+  crowd: false,
   attentiveSignals: false,
   placeCues: false,
   memorySpan: 1,

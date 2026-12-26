@@ -19,6 +19,7 @@ const brainOf = ({
   sharedError,
   jointAttention,
   conformist,
+  crowd,
   attentiveSignals,
   placeCues,
 }: SimConfig) => ({
@@ -28,6 +29,7 @@ const brainOf = ({
   sharedError,
   jointAttention,
   conformist,
+  crowd,
   attentiveSignals,
   placeCues,
 });
@@ -44,8 +46,16 @@ export function transplant(from: World, rows: number[], cfg: SimConfig): World {
     },
     false,
   );
+  settle(from, rows, w);
+  w.pop.nextId = from.pop.nextId;
+  return w;
+}
+
+/** Copy agents, with everything they have learned, to random places in another world with the same kind of brain. */
+export function settle(from: World, rows: number[], w: World): number[] {
   const p = w.pop;
-  rows.forEach((r) => {
+  const { cfg } = w;
+  const settled = rows.map((r) => {
     const i = p.claim();
     Object.entries(from.pop.columns).forEach(([name, c]) => {
       const n = c.length / from.pop.cap;
@@ -62,10 +72,10 @@ export function transplant(from: World, rows: number[], cfg: SimConfig): World {
     p.foodRow[i] = -1;
     // Remembered places belong to the world left behind.
     p.places.fill(0, i * 6, i * 6 + 6);
+    return i;
   });
-  p.nextId = from.pop.nextId;
   w.hash.rebuild(p);
-  return w;
+  return settled;
 }
 
 /** A bench arena with the procedures the experiments share. Its own generator makes the design decisions. */
@@ -117,6 +127,17 @@ export class Lab {
 
   food([x, z]: Point, mass = 5): void {
     this.world.apply({ do: 'fruit', kind: 'drop', x, z, mass });
+  }
+
+  /** Five drops, close enough together to be remembered as one place. */
+  heap([x, z]: Point, mass = 5): void {
+    [
+      [0, 0],
+      [1.3, 0],
+      [-1.3, 0],
+      [0, 1.3],
+      [0, -1.3],
+    ].forEach(([dx, dz]) => this.food([x + dx, z + dz], mass));
   }
 
   clear(): void {

@@ -53,10 +53,11 @@ describe('determinism', () => {
       conformist: true,
       attentiveSignals: true,
       placeCues: true,
+      crowd: 'majority',
     });
     const whole = play(new World(cfg), 1500);
-    const { cueLearned, placeLink } = whole.pop;
-    expect([cueLearned, placeLink].map((c) => c.some((v) => v !== 0))).toEqual([true, true]);
+    const { cueLearned, placeLink, crowdId } = whole.pop;
+    expect([cueLearned, placeLink, crowdId].map((c) => c.some((v) => v !== 0))).toEqual([true, true, true]);
     const { world } = loadWorld(saveWorld(play(new World(cfg), 700)));
     expect(fingerprint(play(world, 1500))).toBe(fingerprint(whole));
   });

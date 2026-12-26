@@ -1,12 +1,14 @@
 import { writeFileSync } from 'node:fs';
 import { bootstrapCI, mean, sd, signFlipTest } from '../src/simulation/analytics/stats';
-import { runExchange, runPlaces } from '../src/simulation/experiments/brains';
+import { runDistant, runExchange, runPlaces } from '../src/simulation/experiments/brains';
 import { ALPHA } from '../src/simulation/experiments/report';
 import { option, pool } from './pool';
 
 /**
  * Do two changes to the brain make possible what levels 11 and 12 could not show? Each switch on against off.
- *   npm run brains -- [--seeds 14] [--from 1] [--out docs/brains.json]
+ *   npm run brains -- [--seeds 14] [--from 1] [--only placeCues,attentiveSignals] [--out docs/brains.json]
+ *
+ * And do levels 11 and 12 work with better teaching?  --only distant,oneTile --out docs/taught.json
  */
 const TESTS = {
   // The smallest difference that counts was fixed before the reported run.
@@ -16,6 +18,16 @@ const TESTS = {
   },
   attentiveSignals: {
     measure: 'presses a minute on a tile under the light that pays, minus the other',
+    minEffect: 1,
+  },
+  // Here "on" is the light that announced the food, and "off" the one that had nothing to do with it.
+  distant: {
+    measure: 'visits to the distant place caused by the light, with `placeCues`',
+    minEffect: 0.05,
+  },
+  oneTile: {
+    measure:
+      'presses a minute on the one tile that pays, under its light, minus the other, `attentiveSignals`',
     minEffect: 1,
   },
 };
@@ -28,13 +40,25 @@ interface Score {
 
 const from = Number(option('from', '1'));
 const seeds = Array.from({ length: Number(option('seeds', '14')) }, (_, k) => from + k);
-const names = Object.keys(TESTS) as Test[];
+const names = option('only', 'placeCues,attentiveSignals').split(',') as Test[];
 const got = await pool<Score>(
   import.meta.url,
   names.flatMap((n) => [`${n} on`, `${n} off`]),
   seeds,
   (condition, seed): Score => {
     const [test, state] = condition.split(' ');
+    if (test === 'distant') {
+      const { shown, dark, know, worth } = runDistant(seed, { placeCues: true }, state === 'on');
+      return { score: shown - dark, notes: { 'with the light': shown, without: dark, know, worth } };
+    }
+    if (test === 'oneTile') {
+      const target = [0, 2, 6, 8, 4][seed % 5];
+      const { yes, no, paid } = runExchange(seed, { attentiveSignals: state === 'on' }, 150, target);
+      return {
+        score: yes - no,
+        notes: { 'under its light': yes, 'under the other': no, 'paid presses each': paid },
+      };
+    }
     const cfg = { [test]: state === 'on' };
     if (test === 'placeCues') {
       const { right, know } = runPlaces(seed, cfg);
@@ -49,6 +73,8 @@ const got = await pool<Score>(
 );
 
 const f = (v: number) => v.toFixed(3);
+const average = (scores: Score[]) =>
+  Object.fromEntries(Object.keys(scores[0].notes).map((k) => [k, mean(scores.map((r) => r.notes[k]))]));
 const rows = names.map((test) => {
   const [on, off] = ['on', 'off'].map((s) => got.get(`${test} ${s}`)!);
   const diffs = on.map((r, k) => r.score - off[k].score);
@@ -63,11 +89,12 @@ const rows = names.map((test) => {
     p,
     effectSize: s ? difference / s : 0,
     verdict: p < ALPHA && difference >= TESTS[test].minEffect ? 'supported' : 'not supported',
-    notes: Object.fromEntries(Object.keys(on[0].notes).map((k) => [k, mean(on.map((r) => r.notes[k]))])),
+    notes: average(on),
+    notesOff: average(off),
     worlds: { on, off },
   };
   console.log(
-    `${test.padEnd(17)} on ${f(row.on)}  off ${f(row.off)}  difference ${f(difference)} [${row.ci.map(f).join(', ')}]  p ${p.toFixed(4)}  ${row.verdict}  ${JSON.stringify(row.notes)}`,
+    `${test.padEnd(17)} on ${f(row.on)}  off ${f(row.off)}  difference ${f(difference)} [${row.ci.map(f).join(', ')}]  p ${p.toFixed(4)}  ${row.verdict}  ${JSON.stringify(row.notes)} ${JSON.stringify(row.notesOff)}`,
   );
   return row;
 });

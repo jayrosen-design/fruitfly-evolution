@@ -44,9 +44,9 @@ Honest signalling should not be expected by default: among unrelated robots sele
 
 ## The question of the project
 
-**Can shared signals emerge?** So far agents learn signals from the human and from each other's meals within one generation. They have not kept one across generations. With a changed brain they learn which place a light stands for, but only from their own meals, not from each other.
+**Can shared signals emerge?** So far agents learn signals from the human and from each other's meals within one generation. The standard brain has not kept one across generations. With a changed brain they learn which place a light stands for, but only from their own meals, not from each other.
 
-**Why does nothing last?** Watching teaches these agents how good a light is and not how many chose it. A mixed demonstration therefore teaches that both lights are good, and the preference is gone after one handover. More demonstrations, stronger learning and overlapping generations did not change that ([EXPERIMENTS.md](EXPERIMENTS.md#why-a-preference-does-not-survive)). An arbitrary tradition probably needs learners that amplify what the majority does. Danchin 2018 reported such a bias in flies, and the evidence is disputed.
+**Why does nothing last, and what would make it last?** Watching teaches these agents how good a light is and not how many chose it. A mixed demonstration therefore teaches that both lights are good, and the preference is gone after one handover. More demonstrations, stronger learning and overlapping generations did not change that ([EXPERIMENTS.md](EXPERIMENTS.md#why-a-preference-does-not-survive)). A learner that follows the majority of the neighbours it remembers keeps a preference for ten generations, though it fades, if observers can see both crowds ([EXPERIMENTS.md](EXPERIMENTS.md#a-learner-that-follows-the-majority)). Counting by share instead does not. Danchin 2018 reported such a majority rule in flies, and the evidence is disputed. Here it is written into the brain, so this shows what the rule is good for and not where it comes from.
 
 **How complex must the brain be?** In one sweep, eight memory cells were enough to learn that lights are good. Telling two lights apart passed its criterion from 32.
 
@@ -61,4 +61,4 @@ What exists is a deterministic platform with twelve pre-specified tests, eight s
 - registration of the designs before new seeds are run, and more worlds per test, chosen by a power analysis
 - a second implementation, or a sweep over the parameters, to show which results depend on tuning
 - ablations of the parts that are built in, above all reinforcement by watching
-- a mechanism for transmission that was not chosen because it works, and a test of it on new seeds
+- a majority rule that evolves or is learned. The present one was written in, and its procedure was found on development worlds before it was tested on new ones

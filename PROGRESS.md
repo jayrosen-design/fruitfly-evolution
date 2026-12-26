@@ -1,6 +1,6 @@
 # Progress
 
-As of 25 December 2026.
+As of 26 December 2026.
 
 ## The twelve acceptance criteria
 
@@ -27,14 +27,14 @@ As of 25 December 2026.
 | 2 Learning and memory | Done |
 | 3 Human signals and dictionary | Done |
 | 4 Agent signals and social learning | Built. Social learning is supported. Useful signalling between agents has not been shown |
-| 5 Culture and generations | Built and tested. **Transmission across generations is not supported**. What stands in the way has been measured |
+| 5 Culture and generations | Built and tested. **Level 8 is not supported**. A preference lasts ten generations, fading, with a built-in majority rule and small groups of observers |
 | 6 Research platform | Experiments, statistics, export, replay and command line done. No server |
 
 ## Not done
 
 - WebGPU, Rust and WebAssembly
 - A server that keeps a world running
-- Traditions. No remedy tried so far worked
+- Traditions in the living terrarium. So far they last only in chains that the experimenter arranges
 - An interface for several human users
 
 ## Not checked

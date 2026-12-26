@@ -6,7 +6,7 @@ A glass terrarium of small learning agents, in the browser, and a laboratory for
 
 The agents smell, see, taste, eat, sleep, breed, learn and signal by themselves. You cannot steer them. You can feed them, change their world, project lights and vibrations, and answer them. Nothing about you or your signals is built into them, and nothing in the program announces a discovery on a timer. Every finding is a statistical test on what the agents did.
 
-**What has been measured so far.** In 14 fresh worlds, agents learned that a neutral light goes with food, kept it for a day, recognised it in a new place, told it from another light and picked it up by watching others. They pressed a tile more when a scripted human answered. A learned preference did **not** survive four generations, agents did **not** combine two learned signals, act on a signal about something out of sight, or keep up a two-way exchange. That is 8 of 12 levels supported and 4 not. Later studies show [why the preference is lost](EXPERIMENTS.md#why-a-preference-does-not-survive) and that agents [know lights, not people](EXPERIMENTS.md#can-they-tell-two-people-apart).
+**What has been measured so far.** In 14 fresh worlds, agents learned that a neutral light goes with food, kept it for a day, recognised it in a new place, told it from another light and picked it up by watching others. They pressed a tile more when a scripted human answered. A learned preference did **not** survive four generations, agents did **not** combine two learned signals, act on a signal about something out of sight, or keep up a two-way exchange. That is 8 of 12 levels supported and 4 not. Later studies show [why the preference is lost](EXPERIMENTS.md#why-a-preference-does-not-survive), that it [lasts longer when agents follow the majority](EXPERIMENTS.md#a-learner-that-follows-the-majority), a rule that is built in and off by default, and that agents [know lights, not people](EXPERIMENTS.md#can-they-tell-two-people-apart).
 
 The agents are inspired by fruit flies. They are not a model of one, and nothing here has been validated against real animals.
 
@@ -55,11 +55,12 @@ npm run world -- 12 1              # twelve days of seed 1, one line a day
 npm run experiments -- --seeds 14  # the twelve levels
 npm run lesson -- 4001 6 on        # full lessons in six terrariums, learning on
 npm run chain                      # why a preference is lost between generations
+npm run crowd                      # whether following the majority keeps it
 npm run people                     # whether agents tell two people apart
 npm run brains                     # two changes to the brain
 npm run alarms                     # how often the journal is wrong; slow
 npm run bench                      # speed by number of agents
-npm test                           # 47 tests, about two minutes
+npm test                           # 49 tests, about two minutes
 npm run e2e                        # the built app on a desktop and a phone; needs Playwright
 ```
 

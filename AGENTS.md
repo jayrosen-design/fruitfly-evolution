@@ -22,7 +22,7 @@ All data in this repository are synthetic, produced by the simulation here, and 
 
 ## Experiments
 
-- Develop on seeds 1 to 30. Report on seeds that have not been used, and say which. Used so far: 1000 to 1013, 3001 to 3012, 4001 to 4024, 6001 to 6014, 8001 to 8014, 9001 to 9014, 9101 to 9114, 10001 to 10060, 11001 to 11014, 12001 to 12028, 13001 to 13060.
+- Develop on seeds 1 to 30, and do not trust an effect seen on eight of them. Report on seeds that have not been used, and say which. Used so far: 1000 to 1013, 3001 to 3012, 4001 to 4024, 6001 to 6014, 8001 to 8014, 9001 to 9014, 9101 to 9114, 10001 to 10060, 11001 to 11014, 12001 to 12028, 13001 to 13060, 14001 to 14028, 15001 to 15028, 16001 to 16028.
 - Write `minEffect` before looking at results.
 - Report failures in [EXPERIMENTS.md](EXPERIMENTS.md) as plainly as successes.
 - A change to the engine that alters behaviour makes the results in `docs/*.json` out of date. Rerun them, or say that they are out of date.

@@ -53,7 +53,7 @@ Different browsers may round `Math.sin` and similar functions differently, so a 
 
 The rule for memory comes from Fruit Fly Lingo, with eligibility over time added. No gradient descent and no pretrained network is used.
 
-Five variants of the brain are settings in [`config.ts`](src/simulation/config.ts), all off by default. `sharedError`, `jointAttention` and `conformist` change how agents learn from each other. `attentiveSignals` lets signals depend on what was looked at, and `placeCues` lets a light bring a place to mind. Turn one on with `--set` on the command line. Their memory is allocated when a world is created, so a running world cannot switch the last two on. [EXPERIMENTS.md](EXPERIMENTS.md) says what each achieved.
+Six variants of the brain are settings in [`config.ts`](src/simulation/config.ts), all off by default. `sharedError`, `jointAttention`, `conformist` and `crowd` change how agents learn from each other. The last remembers where a dozen neighbours were last seen feeding. `attentiveSignals` lets signals depend on what was looked at, and `placeCues` lets a light bring a place to mind. Turn one on with `--set` on the command line. Their memory is allocated when a world is created, so a running world cannot switch on `crowd`, `attentiveSignals` or `placeCues`. [EXPERIMENTS.md](EXPERIMENTS.md) says what each achieved.
 
 ## Measuring communication live
 

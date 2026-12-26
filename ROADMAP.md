@@ -10,14 +10,21 @@ Details are in [EXPERIMENTS.md](EXPERIMENTS.md).
 - **Do agents tell people apart?** By the look and rhythm of their lights, yes. By place, by time of day or as a person, no.
 - **How often is the journal wrong?** In 1 of 60 worlds with nothing to find. Three criteria were corrected on the way.
 - **A floor that grows with the population.** Done for new terrariums.
-- **Signals that depend on what is seen, and lights that stand for a place.** Both exist as switches and pass a fair test. Levels 11 and 12 still fail with them.
+- **Signals that depend on what is seen, and lights that stand for a place.** Both exist as switches and pass a fair test, twice. Levels 11 and 12 still fail with them.
+
+## Answered in version 0.3.0
+
+- **Does following the majority keep a tradition alive?** Yes, for ten generations and fading, if observers watch in small groups. The rule is built in. In level 8, where observers mostly notice each other and few demonstrators, it does not help.
+- **Does level 11 work when agents find the hidden food?** No. The light becomes attractive itself and draws agents away from the food it announces.
+- **Does level 12 work with more paid presses?** No, not with a hundred times as many.
 
 ## Next
 
-1. **A learner that amplifies the majority.** Copying what most others do was tried once and failed, probably because an observer seldom has eaters at both lights in view. Remembering which light each neighbour was last seen at would remove that limit. The test is level 8, unchanged, on new seeds.
-2. **Teach level 11 so that agents find the hidden food.** The light keeps them at the wrong end of the arena, so few ever learn where the food is. Then run it with `placeCues`.
-3. **More paid presses in level 12.** There is about one for every three agents. Then run it with `attentiveSignals`.
-4. **Real hardware.** Frame rate on a graphics card and on phones. This needs somebody with the devices.
+1. **A tradition in the living terrarium.** So far the experimenter arranges the generations. Switch `crowd` on in a world with births and deaths, teach one light and stop. The test is whether agents born long after prefer it, against a world where nobody can watch.
+2. **Does following the majority evolve?** Make the rule an inherited number that starts at none, and see whether selection raises it. That would show where it comes from. At present it is written in.
+3. **A level 11 without a magnet.** The signal should come from no particular place, such as a change of the light in the whole room or a vibration, so that approaching it does not lead away from the food.
+4. **Which tile am I on?** The part of the brain that chooses signals is not told, which may be why one paying tile fails where any tile works. The other suspect is that one tile still pays more than ten times less often. Test the second first, with longer sessions, because it needs no new brain.
+5. **Real hardware.** Frame rate on a graphics card and on phones. This needs somebody with the devices.
 
 ## Performance
 

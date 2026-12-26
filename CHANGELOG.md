@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0, 26 December 2026
+
+The next three items of the roadmap. The standard brain is unchanged, so earlier results still hold.
+
+Added:
+
+- `crowd`, a sixth variant of the brain, off by default. An agent remembers where a dozen neighbours were last seen feeding and follows the majority
+- Transmission chains with this learner (`npm run crowd`). A preference lasts four generations and, weaker, ten. Level 8 itself still fails
+- Levels 11 and 12 with better teaching (`npm run brains -- --only distant,oneTile`). Both still fail, and it is known why for level 11
+- A repetition of the test of `placeCues` and `attentiveSignals` on 28 new worlds. Both held
+
 ## 0.2.0, 25 December 2026
 
 The first items of the roadmap. All results were measured again, and every verdict of the twelve levels stayed the same.

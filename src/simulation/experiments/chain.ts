@@ -3,7 +3,7 @@ import { valuesOf } from '../analytics/knowledge';
 import { mean } from '../analytics/stats';
 import type { SimConfig } from '../config';
 import { G, NG } from '../evolution/genome';
-import { Lab, type Point } from './lab';
+import { Lab, settle, type Point } from './lab';
 import { everyone, glassHouse, preference, release, roles } from './levels';
 
 /** What a transmission chain can vary. The defaults repeat the procedure of level 8. */
@@ -15,6 +15,10 @@ export interface ChainPlan {
   scatter: boolean;
   /** Replace the oldest third of the demonstrators at a time instead of all at once. */
   overlap: boolean;
+  /** Groups of observers that watch one after another, so that they notice demonstrators and not mostly one another. */
+  groups: number;
+  /** Teach the founders the other light of the pair. */
+  opposite: boolean;
   /** Distance of each light from the middle, in cm. */
   station: number;
   /** Multiplies what one observed meal is worth to an observer. */
@@ -31,6 +35,8 @@ export const LEVEL_8: ChainPlan = {
   trials: 12,
   scatter: false,
   overlap: false,
+  groups: 1,
+  opposite: false,
   station: 3,
   watching: 1,
   food: 'both',
@@ -51,9 +57,12 @@ export interface Link {
 
 const COHORTS = 3;
 
+/** The founders' light, then the other one. */
+const lights = (seed: number, { opposite }: ChainPlan) => roles(opposite ? seed + 1 : seed);
+
 /** One generation watches the one before it. Returns the share of feeding at the founders' light. */
 function teach(lab: Lab, plan: ChainPlan, observers: number): number {
-  const [plus, minus] = roles(lab.seed);
+  const [plus, minus] = lights(lab.seed, plan);
   glassHouse(lab, observers);
   const w = lab.world;
   const p = w.pop;
@@ -109,7 +118,7 @@ function teach(lab: Lab, plan: ChainPlan, observers: number): number {
 /** A chain in which founders learn to prefer one light and each generation watches the one before. Founders come first. */
 export function runChain(seed: number, options: Partial<ChainPlan> = {}): Link[] {
   const plan = { ...LEVEL_8, ...options };
-  const [plus, minus] = roles(seed);
+  const [plus, minus] = lights(seed, plan);
   const lab = new Lab(seed, { founders: 40, ...plan.cfg });
   const state = (fed: number): Link => ({
     preference: preference(lab, plus, minus, { spots: 4 }),
@@ -138,7 +147,16 @@ export function runChain(seed: number, options: Partial<ChainPlan> = {}): Link[]
         );
       }
     } else {
-      fed = teach(lab, plan, size);
+      const elders = lab.world;
+      const [first, ...others] = Array.from({ length: plan.groups }, () => {
+        lab.world = elders;
+        fed += teach(lab, plan, size / plan.groups) / plan.groups;
+        return lab.world;
+      });
+      others.forEach((w) =>
+        settle(w, everyone(w, 2), first).forEach((i) => (first.pop.id[i] = first.pop.nextId++)),
+      );
+      lab.world = first;
       release(lab);
     }
     links.push(state(fed));

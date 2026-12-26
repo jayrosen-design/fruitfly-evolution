@@ -1,0 +1,1024 @@
+{
+ "seeds": [
+  15001,
+  15028
+ ],
+ "rows": [
+  {
+   "test": "distant",
+   "measure": "visits to the distant place caused by the light, with `placeCues`",
+   "minEffect": 0.05,
+   "on": -0.22619047619047614,
+   "off": -0.18303571428571433,
+   "difference": -0.043154761904761904,
+   "ci": [
+    -0.08482142857142859,
+    -0.0014880952380952497
+   ],
+   "p": 0.9771011449427529,
+   "effectSize": -0.3772921372150937,
+   "verdict": "not supported",
+   "notes": {
+    "with the light": 0.10193452380952384,
+    "without": 0.32812500000000006,
+    "know": 0.6547619047619048,
+    "worth": 0.22408516165783762
+   },
+   "notesOff": {
+    "with the light": 0.24702380952380956,
+    "without": 0.4300595238095238,
+    "know": 0.6927083333333333,
+    "worth": 0.2140345968828981
+   },
+   "worlds": {
+    "on": [
+     {
+      "score": -0.25,
+      "notes": {
+       "with the light": 0.0625,
+       "without": 0.3125,
+       "know": 0.6458333333333334,
+       "worth": 0.19577916042180732
+      }
+     },
+     {
+      "score": -0.16666666666666666,
+      "notes": {
+       "with the light": 0.16666666666666666,
+       "without": 0.3333333333333333,
+       "know": 0.7916666666666666,
+       "worth": 0.2902319460020711
+      }
+     },
+     {
+      "score": -0.25,
+      "notes": {
+       "with the light": 0.0625,
+       "without": 0.3125,
+       "know": 0.625,
+       "worth": 0.19029383062540242
+      }
+     },
+     {
+      "score": -0.2916666666666667,
+      "notes": {
+       "with the light": 0.08333333333333333,
+       "without": 0.375,
+       "know": 0.6875,
+       "worth": 0.19742587713214257
+      }
+     },
+     {
+      "score": -0.22916666666666669,
+      "notes": {
+       "with the light": 0.0625,
+       "without": 0.2916666666666667,
+       "know": 0.5416666666666666,
+       "worth": 0.1929403615455764
+      }
+     },
+     {
+      "score": -0.25,
+      "notes": {
+       "with the light": 0.10416666666666667,
+       "without": 0.3541666666666667,
+       "know": 0.6458333333333334,
+       "worth": 0.2401164115096132
+      }
+     },
+     {
+      "score": -0.20833333333333331,
+      "notes": {
+       "with the light": 0.10416666666666667,
+       "without": 0.3125,
+       "know": 0.6875,
+       "worth": 0.19357805074347803
+      }
+     },
+     {
+      "score": -0.20833333333333337,
+      "notes": {
+       "with the light": 0.08333333333333333,
+       "without": 0.2916666666666667,
+       "know": 0.6458333333333334,
+       "worth": 0.258596635540016
+      }
+     },
+     {
+      "score": -0.14583333333333331,
+      "notes": {
+       "with the light": 0.10416666666666667,
+       "without": 0.25,
+       "know": 0.6458333333333334,
+       "worth": 0.28629454675440985
+      }
+     },
+     {
+      "score": -0.2916666666666667,
+      "notes": {
+       "with the light": 0.125,
+       "without": 0.4166666666666667,
+       "know": 0.6041666666666666,
+       "worth": 0.1853417126549175
+      }
+     },
+     {
+      "score": -0.25,
+      "notes": {
+       "with the light": 0.1875,
+       "without": 0.4375,
+       "know": 0.6666666666666666,
+       "worth": 0.20977052450568104
+      }
+     },
+     {
+      "score": -0.25,
+      "notes": {
+       "with the light": 0.1875,
+       "without": 0.4375,
+       "know": 0.6458333333333334,
+       "worth": 0.229484187962953
+      }
+     },
+     {
+      "score": -0.1875,
+      "notes": {
+       "with the light": 0.10416666666666667,
+       "without": 0.2916666666666667,
+       "know": 0.5625,
+       "worth": 0.20247380974857757
+      }
+     },
+     {
+      "score": -0.25,
+      "notes": {
+       "with the light": 0.041666666666666664,
+       "without": 0.2916666666666667,
+       "know": 0.6666666666666666,
+       "worth": 0.1882271681824932
+      }
+     },
+     {
+      "score": -0.1875,
+      "notes": {
+       "with the light": 0.10416666666666667,
+       "without": 0.2916666666666667,
+       "know": 0.6666666666666666,
+       "worth": 0.2732130040725072
+      }
+     },
+     {
+      "score": -0.1875,
+      "notes": {
+       "with the light": 0.041666666666666664,
+       "without": 0.22916666666666666,
+       "know": 0.6875,
+       "worth": 0.17481272818986326
+      }
+     },
+     {
+      "score": -0.14583333333333331,
+      "notes": {
+       "with the light": 0.1875,
+       "without": 0.3333333333333333,
+       "know": 0.6666666666666666,
+       "worth": 0.22330826643155888
+      }
+     },
+     {
+      "score": -0.22916666666666669,
+      "notes": {
+       "with the light": 0.08333333333333333,
+       "without": 0.3125,
+       "know": 0.7083333333333334,
+       "worth": 0.22376431020287177
+      }
+     },
+     {
+      "score": -0.041666666666666685,
+      "notes": {
+       "with the light": 0.2708333333333333,
+       "without": 0.3125,
+       "know": 0.7083333333333334,
+       "worth": 0.2704469728244779
+      }
+     },
+     {
+      "score": -0.22916666666666663,
+      "notes": {
+       "with the light": 0.10416666666666667,
+       "without": 0.3333333333333333,
+       "know": 0.7916666666666666,
+       "worth": 0.31396496685920283
+      }
+     },
+     {
+      "score": -0.39583333333333337,
+      "notes": {
+       "with the light": 0.020833333333333332,
+       "without": 0.4166666666666667,
+       "know": 0.5833333333333334,
+       "worth": 0.22805769427213818
+      }
+     },
+     {
+      "score": -0.39583333333333337,
+      "notes": {
+       "with the light": 0.020833333333333332,
+       "without": 0.4166666666666667,
+       "know": 0.6458333333333334,
+       "worth": 0.23064812171893814
+      }
+     },
+     {
+      "score": -0.14583333333333331,
+      "notes": {
+       "with the light": 0.125,
+       "without": 0.2708333333333333,
+       "know": 0.5416666666666666,
+       "worth": 0.17954183365994444
+      }
+     },
+     {
+      "score": -0.20833333333333337,
+      "notes": {
+       "with the light": 0.08333333333333333,
+       "without": 0.2916666666666667,
+       "know": 0.5625,
+       "worth": 0.1924607381418658
+      }
+     },
+     {
+      "score": -0.10416666666666667,
+      "notes": {
+       "with the light": 0.08333333333333333,
+       "without": 0.1875,
+       "know": 0.6041666666666666,
+       "worth": 0.18856589184724726
+      }
+     },
+     {
+      "score": -0.3333333333333333,
+      "notes": {
+       "with the light": 0.0625,
+       "without": 0.3958333333333333,
+       "know": 0.7291666666666666,
+       "worth": 0.27946989657357335
+      }
+     },
+     {
+      "score": -0.16666666666666669,
+      "notes": {
+       "with the light": 0.041666666666666664,
+       "without": 0.20833333333333334,
+       "know": 0.6458333333333334,
+       "worth": 0.18534071476703198
+      }
+     },
+     {
+      "score": -0.33333333333333337,
+      "notes": {
+       "with the light": 0.14583333333333334,
+       "without": 0.4791666666666667,
+       "know": 0.7291666666666666,
+       "worth": 0.2502351635290931
+      }
+     }
+    ],
+    "off": [
+     {
+      "score": -0.06250000000000006,
+      "notes": {
+       "with the light": 0.4583333333333333,
+       "without": 0.5208333333333334,
+       "know": 0.6875,
+       "worth": 0.14815557767481854
+      }
+     },
+     {
+      "score": -0.08333333333333331,
+      "notes": {
+       "with the light": 0.4166666666666667,
+       "without": 0.5,
+       "know": 0.5833333333333334,
+       "worth": 0.1995882821502164
+      }
+     },
+     {
+      "score": -0.10416666666666663,
+      "notes": {
+       "with the light": 0.5,
+       "without": 0.6041666666666666,
+       "know": 0.8333333333333334,
+       "worth": 0.32806620936995995
+      }
+     },
+     {
+      "score": -0.06250000000000006,
+      "notes": {
+       "with the light": 0.4583333333333333,
+       "without": 0.5208333333333334,
+       "know": 0.6041666666666666,
+       "worth": 0.17500064746127464
+      }
+     },
+     {
+      "score": -0.2916666666666667,
+      "notes": {
+       "with the light": 0.020833333333333332,
+       "without": 0.3125,
+       "know": 0.6458333333333334,
+       "worth": 0.17327693863868868
+      }
+     },
+     {
+      "score": -0.33333333333333337,
+      "notes": {
+       "with the light": 0.020833333333333332,
+       "without": 0.3541666666666667,
+       "know": 0.7083333333333334,
+       "worth": 0.22735390000161715
+      }
+     },
+     {
+      "score": -0.2708333333333333,
+      "notes": {
+       "with the light": 0.0625,
+       "without": 0.3333333333333333,
+       "know": 0.7291666666666666,
+       "worth": 0.21535845259495545
+      }
+     },
+     {
+      "score": -0.0625,
+      "notes": {
+       "with the light": 0.3541666666666667,
+       "without": 0.4166666666666667,
+       "know": 0.6458333333333334,
+       "worth": 0.19703968967466304
+      }
+     },
+     {
+      "score": -0.14583333333333337,
+      "notes": {
+       "with the light": 0.4375,
+       "without": 0.5833333333333334,
+       "know": 0.6875,
+       "worth": 0.2300325781883051
+      }
+     },
+     {
+      "score": -0.12499999999999994,
+      "notes": {
+       "with the light": 0.4791666666666667,
+       "without": 0.6041666666666666,
+       "know": 0.7083333333333334,
+       "worth": 0.203256883493547
+      }
+     },
+     {
+      "score": -0.14583333333333334,
+      "notes": {
+       "with the light": 0.16666666666666666,
+       "without": 0.3125,
+       "know": 0.75,
+       "worth": 0.15676704210151607
+      }
+     },
+     {
+      "score": -0.14583333333333331,
+      "notes": {
+       "with the light": 0.08333333333333333,
+       "without": 0.22916666666666666,
+       "know": 0.625,
+       "worth": 0.21355583860228458
+      }
+     },
+     {
+      "score": -0.33333333333333337,
+      "notes": {
+       "with the light": 0.14583333333333334,
+       "without": 0.4791666666666667,
+       "know": 0.6875,
+       "worth": 0.21127927652560174
+      }
+     },
+     {
+      "score": -0.22916666666666663,
+      "notes": {
+       "with the light": 0.10416666666666667,
+       "without": 0.3333333333333333,
+       "know": 0.5416666666666666,
+       "worth": 0.13992312317835362
+      }
+     },
+     {
+      "score": -0.3333333333333333,
+      "notes": {
+       "with the light": 0.041666666666666664,
+       "without": 0.375,
+       "know": 0.6458333333333334,
+       "worth": 0.2007679709349759
+      }
+     },
+     {
+      "score": -0.14583333333333337,
+      "notes": {
+       "with the light": 0.4375,
+       "without": 0.5833333333333334,
+       "know": 0.7916666666666666,
+       "worth": 0.16994006014040983
+      }
+     },
+     {
+      "score": -0.04166666666666663,
+      "notes": {
+       "with the light": 0.4166666666666667,
+       "without": 0.4583333333333333,
+       "know": 0.6666666666666666,
+       "worth": 0.19046116382135855
+      }
+     },
+     {
+      "score": -0.3333333333333333,
+      "notes": {
+       "with the light": 0.0625,
+       "without": 0.3958333333333333,
+       "know": 0.75,
+       "worth": 0.2673541399417445
+      }
+     },
+     {
+      "score": -0.1875,
+      "notes": {
+       "with the light": 0.5,
+       "without": 0.6875,
+       "know": 0.6458333333333334,
+       "worth": 0.3206421169452369
+      }
+     },
+     {
+      "score": -0.14583333333333331,
+      "notes": {
+       "with the light": 0.4791666666666667,
+       "without": 0.625,
+       "know": 0.8333333333333334,
+       "worth": 0.3429214652860537
+      }
+     },
+     {
+      "score": -0.27083333333333337,
+      "notes": {
+       "with the light": 0.16666666666666666,
+       "without": 0.4375,
+       "know": 0.8333333333333334,
+       "worth": 0.2648482751052749
+      }
+     },
+     {
+      "score": -0.1875,
+      "notes": {
+       "with the light": 0.041666666666666664,
+       "without": 0.22916666666666666,
+       "know": 0.7708333333333334,
+       "worth": 0.2259891135036014
+      }
+     },
+     {
+      "score": -0.25,
+      "notes": {
+       "with the light": 0.16666666666666666,
+       "without": 0.4166666666666667,
+       "know": 0.5416666666666666,
+       "worth": 0.17182755230169278
+      }
+     },
+     {
+      "score": -0.08333333333333337,
+      "notes": {
+       "with the light": 0.4375,
+       "without": 0.5208333333333334,
+       "know": 0.8125,
+       "worth": 0.1996567040720644
+      }
+     },
+     {
+      "score": -0.0625,
+      "notes": {
+       "with the light": 0.0625,
+       "without": 0.125,
+       "know": 0.5416666666666666,
+       "worth": 0.15756914558975646
+      }
+     },
+     {
+      "score": -0.3125,
+      "notes": {
+       "with the light": 0.020833333333333332,
+       "without": 0.3333333333333333,
+       "know": 0.7916666666666666,
+       "worth": 0.2857143910950981
+      }
+     },
+     {
+      "score": -0.020833333333333315,
+      "notes": {
+       "with the light": 0.2916666666666667,
+       "without": 0.3125,
+       "know": 0.5625,
+       "worth": 0.13062410966085736
+      }
+     },
+     {
+      "score": -0.3541666666666667,
+      "notes": {
+       "with the light": 0.08333333333333333,
+       "without": 0.4375,
+       "know": 0.7708333333333334,
+       "worth": 0.2459980646672193
+      }
+     }
+    ]
+   }
+  },
+  {
+   "test": "oneTile",
+   "measure": "presses a minute on the one tile that pays, under its light, minus the other, `attentiveSignals`",
+   "minEffect": 1,
+   "on": 1.122907080185174,
+   "off": 1.7576330433682232,
+   "difference": -0.6347259631830493,
+   "ci": [
+    -2.255167638082194,
+    1.087996589948045
+   ],
+   "p": 0.7659617019149042,
+   "effectSize": -0.13578089234415422,
+   "verdict": "not supported",
+   "notes": {
+    "under its light": 16.84537751896953,
+    "under the other": 15.722470438784358,
+    "paid presses each": 39.375
+   },
+   "notesOff": {
+    "under its light": 18.356333526275304,
+    "under the other": 16.59870048290708,
+    "paid presses each": 56.36428571428572
+   },
+   "worlds": {
+    "on": [
+     {
+      "score": -1.759259259259262,
+      "notes": {
+       "under its light": 0.740740740740742,
+       "under the other": 2.500000000000004,
+       "paid presses each": 2.1
+      }
+     },
+     {
+      "score": -3.8771929824561484,
+      "notes": {
+       "under its light": 0.7894736842105275,
+       "under the other": 4.666666666666676,
+       "paid presses each": 0.3
+      }
+     },
+     {
+      "score": 3.1387181738367076,
+      "notes": {
+       "under its light": 9.705882352941199,
+       "under the other": 6.567164179104491,
+       "paid presses each": 3.5
+      }
+     },
+     {
+      "score": 1.4180524530487375,
+      "notes": {
+       "under its light": 12.810457516339905,
+       "under the other": 11.392405063291168,
+       "paid presses each": 6.4
+      }
+     },
+     {
+      "score": 6.7803617571059664,
+      "notes": {
+       "under its light": 19.22480620155044,
+       "under the other": 12.444444444444473,
+       "paid presses each": 6.3
+      }
+     },
+     {
+      "score": -4.290702718475707,
+      "notes": {
+       "under its light": 32.0305052430893,
+       "under the other": 36.32120796156501,
+       "paid presses each": 65.2
+      }
+     },
+     {
+      "score": -2.307383785915377,
+      "notes": {
+       "under its light": 23.722466960352765,
+       "under the other": 26.029850746268142,
+       "paid presses each": 53.9
+      }
+     },
+     {
+      "score": 1.9382481695274478,
+      "notes": {
+       "under its light": 29.118971061094417,
+       "under the other": 27.18072289156697,
+       "paid presses each": 116.2
+      }
+     },
+     {
+      "score": 2.0486665421220316,
+      "notes": {
+       "under its light": 23.177245062725312,
+       "under the other": 21.12857852060328,
+       "paid presses each": 171.9
+      }
+     },
+     {
+      "score": 4.168797953964205,
+      "notes": {
+       "under its light": 16.521739130434828,
+       "under the other": 12.352941176470623,
+       "paid presses each": 8.2
+      }
+     },
+     {
+      "score": -5.652371916508555,
+      "notes": {
+       "under its light": 15.806451612903269,
+       "under the other": 21.458823529411823,
+       "paid presses each": 7.7
+      }
+     },
+     {
+      "score": -0.2987108269573424,
+      "notes": {
+       "under its light": 5.172413793103462,
+       "under the other": 5.471124620060804,
+       "paid presses each": 2.9
+      }
+     },
+     {
+      "score": -3.5189899195601297,
+      "notes": {
+       "under its light": 3.9344262295082064,
+       "under the other": 7.453416149068336,
+       "paid presses each": 4.9
+      }
+     },
+     {
+      "score": 3.1723015891550226,
+      "notes": {
+       "under its light": 18.880226789511028,
+       "under the other": 15.707925200356005,
+       "paid presses each": 28.2
+      }
+     },
+     {
+      "score": 1.5911157392842057,
+      "notes": {
+       "under its light": 26.362968405585253,
+       "under the other": 24.771852666301047,
+       "paid presses each": 129.5
+      }
+     },
+     {
+      "score": 4.867683986864991,
+      "notes": {
+       "under its light": 7.741935483870985,
+       "under the other": 2.8742514970059934,
+       "paid presses each": 1.9
+      }
+     },
+     {
+      "score": 3.4751728369371087,
+      "notes": {
+       "under its light": 31.89252336448636,
+       "under the other": 28.417350527549253,
+       "paid presses each": 46.5
+      }
+     },
+     {
+      "score": 2.696050317653736,
+      "notes": {
+       "under its light": 24.83689538807596,
+       "under the other": 22.140845070422223,
+       "paid presses each": 24.5
+      }
+     },
+     {
+      "score": 0.5700691247211083,
+      "notes": {
+       "under its light": 18.413894120102466,
+       "under the other": 17.843824995381357,
+       "paid presses each": 226
+      }
+     },
+     {
+      "score": 1.741780272654375,
+      "notes": {
+       "under its light": 6.206896551724152,
+       "under the other": 4.465116279069777,
+       "paid presses each": 2
+      }
+     },
+     {
+      "score": 4.161226425834254,
+      "notes": {
+       "under its light": 20.44931506849388,
+       "under the other": 16.288088642659627,
+       "paid presses each": 85.8
+      }
+     },
+     {
+      "score": 5.024390243902424,
+      "notes": {
+       "under its light": 29.024390243902484,
+       "under the other": 24.00000000000006,
+       "paid presses each": 26.6
+      }
+     },
+     {
+      "score": 2.308406542389843,
+      "notes": {
+       "under its light": 18.71866295264629,
+       "under the other": 16.410256410256448,
+       "paid presses each": 8.3
+      }
+     },
+     {
+      "score": 0.8518682617043325,
+      "notes": {
+       "under its light": 18.7978142076502,
+       "under the other": 17.94594594594587,
+       "paid presses each": 11.5
+      }
+     },
+     {
+      "score": 1.8603936201241247,
+      "notes": {
+       "under its light": 23.890991672974984,
+       "under the other": 22.03059805285086,
+       "paid presses each": 30.9
+      }
+     },
+     {
+      "score": 1.9278019278018235,
+      "notes": {
+       "under its light": 15.343035343034988,
+       "under the other": 13.415233415233164,
+       "paid presses each": 18.3
+      }
+     },
+     {
+      "score": -1.6463359537363371,
+      "notes": {
+       "under its light": 0.5042016806722701,
+       "under the other": 2.1505376344086073,
+       "paid presses each": 0.9
+      }
+     },
+     {
+      "score": 1.0512396694212853,
+      "notes": {
+       "under its light": 17.851239669421222,
+       "under the other": 16.799999999999937,
+       "paid presses each": 12.1
+      }
+     }
+    ],
+    "off": [
+     {
+      "score": 2.1063943548552793,
+      "notes": {
+       "under its light": 22.938881664499505,
+       "under the other": 20.832487309644225,
+       "paid presses each": 30.3
+      }
+     },
+     {
+      "score": 3.014278733916072,
+      "notes": {
+       "under its light": 13.98773006134973,
+       "under the other": 10.973451327433658,
+       "paid presses each": 3.9
+      }
+     },
+     {
+      "score": 0.09581827568405288,
+      "notes": {
+       "under its light": 17.44966442953025,
+       "under the other": 17.3538461538462,
+       "paid presses each": 7.3
+      }
+     },
+     {
+      "score": 7.322491983508758,
+      "notes": {
+       "under its light": 19.864864864864725,
+       "under the other": 12.542372881355966,
+       "paid presses each": 11.4
+      }
+     },
+     {
+      "score": 6.10298792116957,
+      "notes": {
+       "under its light": 17.851239669421346,
+       "under the other": 11.748251748251777,
+       "paid presses each": 9.1
+      }
+     },
+     {
+      "score": -3.696703377521523,
+      "notes": {
+       "under its light": 24.332493702770346,
+       "under the other": 28.02919708029187,
+       "paid presses each": 28.4
+      }
+     },
+     {
+      "score": 4.059310453336147,
+      "notes": {
+       "under its light": 13.835920177383292,
+       "under the other": 9.776609724047145,
+       "paid presses each": 21.4
+      }
+     },
+     {
+      "score": -5.736677115987479,
+      "notes": {
+       "under its light": 19.090909090909136,
+       "under the other": 24.827586206896616,
+       "paid presses each": 8.1
+      }
+     },
+     {
+      "score": 0.12383905209853907,
+      "notes": {
+       "under its light": 31.46906325613392,
+       "under the other": 31.345224204035382,
+       "paid presses each": 250.7
+      }
+     },
+     {
+      "score": -0.7078001000929457,
+      "notes": {
+       "under its light": 1.827411167512694,
+       "under the other": 2.5352112676056398,
+       "paid presses each": 0.5
+      }
+     },
+     {
+      "score": -1.5143232275007286,
+      "notes": {
+       "under its light": 17.415254237287737,
+       "under the other": 18.929577464788466,
+       "paid presses each": 19.8
+      }
+     },
+     {
+      "score": 5.1988721462756775,
+      "notes": {
+       "under its light": 19.78967495219925,
+       "under the other": 14.590802805923571,
+       "paid presses each": 53.2
+      }
+     },
+     {
+      "score": -3.3686064975254766,
+      "notes": {
+       "under its light": 17.573221757322226,
+       "under the other": 20.941828254847703,
+       "paid presses each": 8.8
+      }
+     },
+     {
+      "score": -2.2047949951326373,
+      "notes": {
+       "under its light": 21.4228899690681,
+       "under the other": 23.627684964200736,
+       "paid presses each": 42.2
+      }
+     },
+     {
+      "score": 6.467771306143327,
+      "notes": {
+       "under its light": 27.97421913732836,
+       "under the other": 21.506447831185035,
+       "paid presses each": 283.1
+      }
+     },
+     {
+      "score": -1.6991695213774278,
+      "notes": {
+       "under its light": 18.968838526912844,
+       "under the other": 20.66800804829027,
+       "paid presses each": 72.9
+      }
+     },
+     {
+      "score": 4.834248455730716,
+      "notes": {
+       "under its light": 24.91935483870916,
+       "under the other": 20.085106382978445,
+       "paid presses each": 28.8
+      }
+     },
+     {
+      "score": 2.769416656301404,
+      "notes": {
+       "under its light": 18.338278931750516,
+       "under the other": 15.568862275449112,
+       "paid presses each": 11.2
+      }
+     },
+     {
+      "score": -0.566768444827094,
+      "notes": {
+       "under its light": 22.09953766657636,
+       "under the other": 22.666306111403454,
+       "paid presses each": 583.2
+      }
+     },
+     {
+      "score": -4.376470588235302,
+      "notes": {
+       "under its light": 4.80000000000001,
+       "under the other": 9.176470588235311,
+       "paid presses each": 1.4
+      }
+     },
+     {
+      "score": 8.48374855634364,
+      "notes": {
+       "under its light": 22.966507177033275,
+       "under the other": 14.482758620689635,
+       "paid presses each": 20.6
+      }
+     },
+     {
+      "score": 7.006651884700682,
+      "notes": {
+       "under its light": 16.09756097560979,
+       "under the other": 9.09090909090911,
+       "paid presses each": 3.5
+      }
+     },
+     {
+      "score": 3.776197249881349,
+      "notes": {
+       "under its light": 14.94736842105255,
+       "under the other": 11.171171171171201,
+       "paid presses each": 12.5
+      }
+     },
+     {
+      "score": 3.090064420954885,
+      "notes": {
+       "under its light": 17.760910815939248,
+       "under the other": 14.670846394984363,
+       "paid presses each": 8
+      }
+     },
+     {
+      "score": 9.979716024340735,
+      "notes": {
+       "under its light": 28.235294117646635,
+       "under the other": 18.2555780933059,
+       "paid presses each": 30.5
+      }
+     },
+     {
+      "score": -3.825124399366354,
+      "notes": {
+       "under its light": 11.151178918169045,
+       "under the other": 14.976303317535399,
+       "paid presses each": 7.2
+      }
+     },
+     {
+      "score": 4.875851451178766,
+      "notes": {
+       "under its light": 15.820476858344795,
+       "under the other": 10.94462540716603,
+       "paid presses each": 10.4
+      }
+     },
+     {
+      "score": -2.397495444542381,
+      "notes": {
+       "under its light": 11.048593350383662,
+       "under the other": 13.446088794926043,
+       "paid presses each": 9.8
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

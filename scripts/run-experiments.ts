@@ -19,7 +19,10 @@ if (!isMainThread) {
       .split(',')
       .filter(Boolean)
       .map((q) => q.split('='))
-      .map(([k, v]) => [k, v === 'true' ? true : v === 'false' ? false : Number(v)]),
+      .map(([k, v]) => [
+        k,
+        v === 'true' ? true : v === 'false' ? false : Number.isNaN(Number(v)) ? v : Number(v),
+      ]),
   );
   parentPort!.on('message', ({ id, seed }: { id: string; seed: number }) => {
     parentPort!.postMessage({ id, seed, result: EXPERIMENTS.find((e) => e.id === id)!.run(seed, { cfg }) });

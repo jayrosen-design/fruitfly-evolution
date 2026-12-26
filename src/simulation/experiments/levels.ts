@@ -388,6 +388,7 @@ export const EXPERIMENTS: Experiment[] = [
     minEffect: 0.05,
     cautions: [
       'Generations are replaced by the experimenter all at once, which is stricter than overlapping lifetimes.',
+      'Observers stand close together and mostly notice each other, so none can tell which light more demonstrators chose.',
     ],
     run: (seed, { cfg } = {}) => {
       const [plus, minus] = roles(seed);
@@ -493,7 +494,7 @@ export const EXPERIMENTS: Experiment[] = [
     unit: 'visits to the distant place caused by the signal',
     minEffect: 0.05,
     cautions: [
-      'Unless `placeCues` is switched on, these agents have no mechanism that links a signal to a place other than its own, so a negative result is expected.',
+      'Unless `placeCues` is switched on, these agents have no mechanism that links a signal to a place other than its own. With it the light still draws agents to itself and away from the food, so a negative result is expected either way.',
     ],
     run: (seed, options = {}) => {
       const here: Point = [-9, 0];
